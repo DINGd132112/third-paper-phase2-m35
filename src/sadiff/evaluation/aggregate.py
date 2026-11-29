@@ -43,3 +43,23 @@ def pearson_gain_ratio(arm_value: float, a_value: float, b_value: float) -> floa
     if not np.isfinite(denominator) or denominator <= 0:
         return float("nan")
     return (float(arm_value) - float(a_value)) / denominator
+
+
+def band_metrics_from_per_level(jac: Mapping[str, Any],
+                                bands: Mapping[str, Sequence[int]]) -> Dict[str, Dict[str, float]]:
+    """Recompute band averages from ``per_level`` **intersected with informative levels**.
+
+    This mirrors ``evaluate._band_aggregate`` and allows re-aggregating archived
+    per-run evidence (PROTOCOL §6.3(7)).
+    """
+    informative = set(int(v) for v in jac.get("informative_levels", []))
+    metric_keys = ("cross_pearson", "cross_nrmse", "cross_energy", "full_pearson",
+                   "score_rmse", "score_pearson")
+    out: Dict[str, Dict[str, float]] = {}
+    for band, (lo, hi) in bands.items():
+        rows = [row for row in jac["per_level"]
+                if int(row["level"]) in informative and int(lo) <= int(row["level"]) < int(hi)]
+        if not rows:
+            continue
+        out[str(band)] = {key: float(np.mean([row[key] for row in rows])) for key in metric_keys}
+    return out

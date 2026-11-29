@@ -1,9 +1,14 @@
 # M1 报告：MDN Teacher（条件密度 / 加噪 Score / Score Jacobian）
 
-**状态**：实现与全量实验完成；独立评审 **待进行**（M1+M2 联合评审，见 `reviews/`；评审通过前不认定 M1 sign-off）。
-**代码提交**：`3d4c49c`（M1 implementation + M2 implementation；M1 代码首次提交）。
-**运行配置哈希**：`237507f243d7c8483acb69537fe6da5e1bd4597cb7edc1669ef22bfa9d94af42`（`configs/m1_teacher.yaml` 解析后）。
-**证据 Git 状态**：`commit=3d4c49c`，`dirty=yes`（dirty 仅含当时尚未提交的 M3 文件；M3 随后以 `9a876ae` 提交）。
+**状态**：实现与全量实验完成；独立评审（M1+M2 联合）**PASS-WITH-MINOR**，发现已闭环（见 §7）。
+**修订记录（v1.1，评审后）**：① per-band 指标改为与 informative mask 求交（PROTOCOL v1.3 §6.3）并重聚合；
+② overall 指标改为"族种子均值再宏平均"（mean/std 均按族宏平均）；③ 补三族 config hash 与证据 dirty 说明；
+④ NLL gap 解读补充逐点误差 caveat；⑤ 补充证据目录/日志约定缺失的说明。
+**代码提交**：`e850758`（M1 首提交）、`3d4c49c`（M1+M2 训练/评价代码）；λ/后续修复见 `9a876ae`。
+**运行配置哈希**：gaussian `237507f243d7c8483acb69537fe6da5e1bd4597cb7edc1669ef22bfa9d94af42`
+（mixture/student_t 的 hash 不同，见 `reports/results/m1/*.json` 的 `config_hash`）。
+**证据 Git 状态**：`commit=3d4c49c`，`dirty=yes`；dirty_paths 含当时尚未提交的 `evaluation/evaluate.py`
+（随后随 `9a876ae` 提交）与 M3 文件；对数值无影响（评审在 HEAD 上重跑 gaussian/seed0 逐数值一致）。
 证据目录：`reports/results/m1/*.json`（15 个 run）、`reports/results/m1_teacher_summary.{json,csv}`、
 `reports/logs/m1_teacher.log`；checkpoint 在 `artifacts/runs/m1_<family>_s<seed>_<hash>/teacher.pt`。
 **环境**：Python 3.9.13 / PyTorch 2.7.0.dev+cu128 / RTX 5080（CUDA float32 训练；Oracle 同设备 float32 评价）。
@@ -61,20 +66,24 @@ python -m pytest tests -q -p no:cacheprovider   # 96 passed（全仓；M1 相关
 | gaussian | 1.1590±0.0190 | 0.0029±0.0031 | **0.9633±0.0084** | 0.2295±0.0222 | 1.058±0.045 | 0.0814±0.0029 | 0.9972±0.0003 | 1.000 |
 | mixture | 1.2670±0.0082 | 0.0080±0.0044 | **0.5209±0.0621** | 1.0712±0.0960 | 1.313±0.253 | 0.1293±0.0124 | 0.9923±0.0011 | 1.000 |
 | student_t | 1.0645±0.0113 | 0.0138±0.0040 | **0.9404±0.0076** | 0.3571±0.0250 | 1.075±0.063 | 0.1303±0.0081 | 0.9947±0.0004 | 1.000 |
-| overall | 1.1635±0.0865 | 0.0082±0.0058 | 0.8082±0.2132 | 0.5526±0.3872 | 1.149±0.186 | 0.1137±0.0250 | 0.9947±0.0022 | 1.000 |
+| overall | 1.1635±0.1013 | 0.0082±0.0054 | 0.8082±0.2491 | 0.5526±0.4536 | 1.149±0.143 | 0.1137±0.0279 | 0.9947±0.0025 | 1.000 |
 
-按噪声带（cross-Pearson）：
+按噪声带（cross-Pearson；已与 informative mask 求交，PROTOCOL v1.3 §6.3）：
 
 | DGP | low (k=0–6) | mid (k=7–13) | high (k=14–19) |
 |---|---:|---:|---:|
 | gaussian | 0.9492±0.0118 | 0.9677±0.0079 | 0.9746±0.0066 |
-| mixture | 0.5690±0.0538 | 0.5043±0.0745 | **0.1298±0.0281** |
-| student_t | 0.9375±0.0097 | 0.9547±0.0103 | 0.8917±0.0111 |
+| mixture | 0.5690±0.0538 | 0.5043±0.0745 | **0.3004±0.0594** |
+| student_t | 0.9375±0.0097 | 0.9547±0.0103 | **0.9245±0.0069** |
+
+> 修订说明：v1.0 报告的 mixture high 0.1298、student_t high 0.8917 是未与 informative mask 求交的错误口径；
+> 修正后分别为 0.3004、0.9245（评审独立复算一致）。overall/低/中带不受影响。
 
 ## 6. 关键发现（M1）
 
-1. **Teacher 密度拟合接近 Oracle**：NLL gap 仅 0.003–0.014（相对 NLL≈1.1 即 <1.3%），
-   加噪 Score 的 Pearson ≥0.992、RMSE≈0.08–0.13 → 作为 data-driven teacher，它在**似然/score 层面**质量很高。
+1. **Teacher 密度拟合接近 Oracle（但非逐点完美）**：NLL gap 仅 0.003–0.014（相对 NLL≈1.1 即 <1.3%）；
+   独立评审测得逐点 $|\Delta\log p|\approx0.06$–$0.10$ nats（均值抵消），因此"NLL gap 小"不等于密度处处准确。
+   加噪 Score 的 Pearson ≥0.992、RMSE≈0.08–0.13 → 作为 data-driven teacher，其**score 层面**质量很高。
 2. **Teacher 的 Score Jacobian 精度强烈依赖依赖机制**：
    - gaussian（均值依赖）：cross-Pearson **0.963**，NRMSE 0.23 → 恢复良好；
    - student_t（尺度依赖）：**0.940**，NRMSE 0.36 → 基本恢复，高噪声带下降到 0.89；
@@ -91,7 +100,8 @@ python -m pytest tests -q -p no:cacheprovider   # 96 passed（全仓；M1 相关
 1. **mixture 高阶依赖未学会**：这是本阶段的重要负结果；M3 将检验 diffusion（尤其 JA 臂）能否超过 teacher。
 2. 评价使用 float32 Oracle（GPU）；与 M0 float64 Oracle 的数值差异可忽略（M0 已核对公式），但指标在小数第 4 位可能有 ~1e-3 差异。
 3. `nll_gap` 用 Val 随机抽样（2048 点）估计；teacher 与 oracle 用同批样本比较，方差已计入 5-seed std。
-4. **独立评审待完成**：本报告与 M2 一并提交评审；若评审要求，需重跑受影响 run。
+4. **独立评审**：M1+M2 数学/协议联合评审均 **PASS-WITH-MINOR**；负结果经独立复算与 checkpoint 诊断确认为真实模型行为。
+   评审提出的 per-band 口径与报告数值问题已修复并重聚合（本版表格为修正后数值，无需重训）。
 
 ## 8. 复现
 

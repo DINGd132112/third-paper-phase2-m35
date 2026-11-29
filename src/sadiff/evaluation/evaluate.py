@@ -97,10 +97,13 @@ def compute_informative_levels(
 # score / Jacobian evaluation
 # ---------------------------------------------------------------------------
 def _band_aggregate(per_level: List[Dict[str, float]], bands: Mapping[str, Sequence[int]],
-                    levels: Sequence[int]) -> Dict[str, Dict[str, float]]:
+                    levels: Sequence[int], informative_levels: Sequence[int]) -> Dict[str, Dict[str, float]]:
+    """Band averages **intersected with the informative-level mask** (PROTOCOL §6.3)."""
+    informative = set(int(v) for v in informative_levels)
     result: Dict[str, Dict[str, float]] = {}
     for name, (lo, hi) in bands.items():
-        rows = [row for row, level in zip(per_level, levels) if int(lo) <= level < int(hi)]
+        rows = [row for row, level in zip(per_level, levels)
+                if int(level) in informative and int(lo) <= level < int(hi)]
         if not rows:
             continue
         keys = [k for k in rows[0] if k != "level"]
@@ -234,7 +237,7 @@ def evaluate_jacobians(
         "informative_levels": informative_levels,
         "per_level": per_level,
         "per_target_level": per_target_level,
-        "per_band": _band_aggregate(per_level, bands, levels),
+        "per_band": _band_aggregate(per_level, bands, levels, informative_levels),
         "overall": overall,
         "detection": detection,
         "dependency_matrix": dep.tolist(),

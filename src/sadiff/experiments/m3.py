@@ -31,8 +31,16 @@ from ..evaluation import (
 from ..evaluation.aggregate import macro_average, mean_std, pearson_gain_ratio, summarize_rows
 from ..evaluation.metrics import band_index
 from ..log_utils import get_logger
+from ..models.mdn import MDN
 from ..models.schedule import VPSchedule
-from ..reproducibility import RunContext, resolve_device, resolve_dtype, seed_everything, write_json
+from ..reproducibility import (
+    RunContext,
+    load_json,
+    resolve_device,
+    resolve_dtype,
+    seed_everything,
+    write_json,
+)
 from ..targets import OracleJacobianTarget, TeacherJacobianTarget
 from ..trainers import DiffusionTrainer, TeacherTrainer
 
@@ -40,7 +48,10 @@ METRIC_KEYS: Tuple[str, ...] = (
     "cross_pearson", "cross_nrmse", "cross_energy", "full_pearson", "score_rmse",
     "detection_auroc",
 )
-BAND_KEYS: Tuple[str, ...] = ("cross_pearson_low", "cross_pearson_mid", "cross_pearson_high")
+BAND_KEYS: Tuple[str, ...] = (
+    "cross_pearson_low", "cross_pearson_mid", "cross_pearson_high",
+    "cross_nrmse_low", "cross_nrmse_mid", "cross_nrmse_high",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -64,25 +75,36 @@ def _evaluate(provider, oracle: Oracle, splits, schedule, cfg, split: str, mask:
     )
 
 
-def _band_metrics(jac: Mapping[str, Any]) -> Dict[str, float]:
+def _band_metrics(jac: Mapping[str, Any], bands: Mapping[str, Sequence[int]]) -> Dict[str, float]:
+    """Band metrics restricted to the informative-level mask (PROTOCOL §6.3)."""
+    informative = set(int(v) for v in jac.get("informative_levels", []))
     out: Dict[str, float] = {}
-    for band, values in jac["per_band"].items():
-        out[f"cross_pearson_{band}"] = float(values["cross_pearson"])
+    for band, (lo, hi) in bands.items():
+        rows = [row for row in jac["per_level"]
+                if int(row["level"]) in informative and int(lo) <= int(row["level"]) < int(hi)]
+        if not rows:
+            continue
+        out[f"cross_pearson_{band}"] = float(np.mean([row["cross_pearson"] for row in rows]))
+        out[f"cross_nrmse_{band}"] = float(np.mean([row["cross_nrmse"] for row in rows]))
     return out
 
 
-def _flatten_record(record: Mapping[str, Any]) -> Dict[str, Any]:
+def _flatten_record(record: Mapping[str, Any], bands: Mapping[str, Sequence[int]]) -> Dict[str, Any]:
     row: Dict[str, Any] = {
         "family": record["family"],
         "seed": int(record["seed"]),
         "arm": record["arm"],
         "lambda_j": record.get("lambda_j", 0.0),
-        "best_step": record["train"]["best_step"],
+        "best_step": record.get("train", {}).get("best_step", -1),
     }
     overall = record["jacobian"]["overall"]
     for key in METRIC_KEYS:
-        row[key] = float(overall[key])
-    row.update(_band_metrics(record["jacobian"]))
+        if key in overall:
+            row[key] = float(overall[key])
+    detection = record["jacobian"]["detection"]
+    row["detection_auroc"] = float(detection["auroc"])
+    row["detection_auprc"] = float(detection["auprc"])
+    row.update(_band_metrics(record["jacobian"], bands))
     return row
 
 
@@ -395,7 +417,7 @@ def run_arms(cfg: Mapping[str, Any], lambda_j: float, families: Sequence[str], s
 
     summary = _aggregate(arm_records, teacher_records, cfg, families, seeds, bands)
     write_json(out_dir / "m3_summary.json", summary)
-    _write_csv(out_dir / "m3_arm_metrics.csv", arm_records, teacher_records)
+    _write_csv(out_dir / "m3_arm_metrics.csv", arm_records, teacher_records, bands)
     logger.info("M3 done: arms summary -> reports/results/m3/m3_summary.json")
     return {"records": arm_records, "teacher_records": teacher_records, "summary": summary}
 
@@ -403,11 +425,12 @@ def run_arms(cfg: Mapping[str, Any], lambda_j: float, families: Sequence[str], s
 def _aggregate(arm_records: Mapping[str, Mapping[str, Any]],
                teacher_records: Mapping[str, Mapping[str, Any]],
                cfg: Mapping[str, Any], families: Sequence[str], seeds: Sequence[int],
-               bands: Mapping[str, Sequence[int]]) -> Dict[str, Any]:
+               bands: Mapping[str, Sequence[int]],
+               teacher_val_records: Optional[Mapping[str, Mapping[str, Any]]] = None) -> Dict[str, Any]:
     criteria = cfg["m3"]["criteria"]
     metrics = list(METRIC_KEYS) + list(BAND_KEYS)
-    rows = [_flatten_record(record) for record in arm_records.values()]
-    teacher_rows = [_flatten_record(record) for record in teacher_records.values()]
+    rows = [_flatten_record(record, bands) for record in arm_records.values()]
+    teacher_rows = [_flatten_record(record, bands) for record in teacher_records.values()]
     arms_summary: Dict[str, Any] = {}
     for arm_key in ("A", "B", "C", "D"):
         arm_rows = [row for row in rows if row["arm"] == arm_key]
@@ -416,6 +439,18 @@ def _aggregate(arm_records: Mapping[str, Mapping[str, Any]],
         arms_summary[arm_key] = {"per_family": per_family, "overall": overall}
     teacher_per_family = summarize_rows(teacher_rows, metrics, "family")
     teacher_overall = {metric: macro_average(teacher_per_family, families, metric) for metric in metrics}
+
+    # Q3 teacher-quality gate must not use Test: prefer Validation teacher metrics.
+    if teacher_val_records:
+        teacher_val_rows = [_flatten_record(record, bands) for record in teacher_val_records.values()]
+        teacher_gate_per_family = summarize_rows(teacher_val_rows, metrics, "family")
+        teacher_gate_overall = {metric: macro_average(teacher_gate_per_family, families, metric)
+                                for metric in metrics}
+        teacher_gate_split = "val"
+    else:
+        teacher_gate_per_family = teacher_per_family
+        teacher_gate_overall = teacher_overall
+        teacher_gate_split = "test"
 
     # ---- pre-registered verdicts -----------------------------------------
     def _records(arm_key: str) -> List[Dict[str, Any]]:
@@ -427,43 +462,32 @@ def _aggregate(arm_records: Mapping[str, Mapping[str, Any]],
     improve_fraction = _improvement_fraction(records_a, records_b, bands)
     gain = _gain_ratio(records_a, records_b, records_c, families)
 
+    def _mean_overall(records: Sequence[Mapping[str, Any]], family: str, key: str) -> float:
+        values = [float(rec["jacobian"]["overall"][key]) for rec in records if rec["family"] == family]
+        return float(np.mean(values)) if values else float("nan")
+
     verdicts: Dict[str, Any] = {"q1": {}, "q2": {}, "q3": {}}
-    for arm_key, question in (("A", "q1"), ("B", "q2")):
-        target_records = records_a if arm_key == "A" else records_b
-        for family in families:
-            values = [float(rec["jacobian"]["overall"]["cross_pearson"]) for rec in target_records
-                      if rec["family"] == family]
-            nrmse = [float(rec["jacobian"]["overall"]["cross_nrmse"]) for rec in target_records
-                     if rec["family"] == family]
-            energy = [float(rec["jacobian"]["overall"]["cross_energy"]) for rec in target_records
-                      if rec["family"] == family]
-            metric = {"cross_pearson": float(np.mean(values)), "cross_nrmse": float(np.mean(nrmse)),
-                      "cross_energy": float(np.mean(energy))}
-            if question == "q1":
-                verdicts["q1"][family] = verdict_q1(metric, criteria["q1"])
-            else:
-                family_a = [rec for rec in records_a if rec["family"] == family]
-                family_b = [rec for rec in records_b if rec["family"] == family]
-                fraction = _improvement_fraction(family_a, family_b, bands)
-                verdicts["q2"][family] = verdict_q2(metric, fraction, criteria["q2"])
     for family in families:
-        pearson = arms_summary["C"]["per_family"][family]["cross_pearson"]["mean"]
-        nrmse = arms_summary["C"]["per_family"][family]["cross_nrmse"]["mean"]
-        teacher_pearson = teacher_per_family[family]["cross_pearson"]["mean"]
-        metric = {"cross_pearson": pearson, "cross_nrmse": nrmse}
-        verdicts["q3"][family] = verdict_q3(metric, gain[family], teacher_pearson, criteria["q3"])
-    verdicts["q1"]["overall"] = verdict_q1(
-        {"cross_pearson": arms_summary["A"]["overall"]["cross_pearson"]["mean"],
-         "cross_nrmse": arms_summary["A"]["overall"]["cross_nrmse"]["mean"]}, criteria["q1"])
-    verdicts["q2"]["overall"] = verdict_q2(
-        {"cross_pearson": arms_summary["B"]["overall"]["cross_pearson"]["mean"],
-         "cross_nrmse": arms_summary["B"]["overall"]["cross_nrmse"]["mean"],
-         "cross_energy": arms_summary["B"]["overall"]["cross_energy"]["mean"]},
-        improve_fraction, criteria["q2"])
-    verdicts["q3"]["overall"] = verdict_q3(
-        {"cross_pearson": arms_summary["C"]["overall"]["cross_pearson"]["mean"],
-         "cross_nrmse": arms_summary["C"]["overall"]["cross_nrmse"]["mean"]},
-        gain["overall"], teacher_overall["cross_pearson"]["mean"], criteria["q3"])
+        metric_a = {"cross_pearson": _mean_overall(records_a, family, "cross_pearson"),
+                    "cross_nrmse": _mean_overall(records_a, family, "cross_nrmse")}
+        metric_b = {"cross_pearson": _mean_overall(records_b, family, "cross_pearson"),
+                    "cross_nrmse": _mean_overall(records_b, family, "cross_nrmse"),
+                    "cross_energy": _mean_overall(records_b, family, "cross_energy")}
+        family_a = [rec for rec in records_a if rec["family"] == family]
+        family_b = [rec for rec in records_b if rec["family"] == family]
+        fraction = _improvement_fraction(family_a, family_b, bands)
+        pearson_c = _mean_overall(records_c, family, "cross_pearson")
+        nrmse_c = _mean_overall(records_c, family, "cross_nrmse")
+        teacher_pearson = float(teacher_gate_per_family[family]["cross_pearson"]["mean"])
+        verdicts["q1"][family] = verdict_q1(metric_a, criteria["q1"])
+        verdicts["q2"][family] = verdict_q2(metric_b, fraction, criteria["q2"])
+        verdicts["q3"][family] = verdict_q3(
+            {"cross_pearson": pearson_c, "cross_nrmse": nrmse_c},
+            gain[family], teacher_pearson, criteria["q3"],
+        )
+    verdicts["q1"]["overall"] = _consistency_verdict(verdicts["q1"])
+    verdicts["q2"]["overall"] = _consistency_verdict(verdicts["q2"])
+    verdicts["q3"]["overall"] = _consistency_verdict(verdicts["q3"])
 
     return {
         "phase": "m3_arms",
@@ -472,6 +496,8 @@ def _aggregate(arm_records: Mapping[str, Mapping[str, Any]],
         "criteria": criteria,
         "arms": arms_summary,
         "teacher": {"per_family": teacher_per_family, "overall": teacher_overall},
+        "teacher_gate": {"split": teacher_gate_split, "per_family": teacher_gate_per_family,
+                         "overall": teacher_gate_overall},
         "verdicts": verdicts,
         "q2_improvement_fraction": improve_fraction,
         "q3_gain_ratio": gain,
@@ -480,9 +506,20 @@ def _aggregate(arm_records: Mapping[str, Mapping[str, Any]],
     }
 
 
+def _consistency_verdict(family_verdicts: Mapping[str, str]) -> str:
+    """Overall verdict: only when the three DGP families agree (PROTOCOL §6.4)."""
+    values = [verdict for family, verdict in family_verdicts.items() if family != "overall"]
+    if values and all(verdict == "yes" for verdict in values):
+        return "yes"
+    if values and all(verdict == "no" for verdict in values):
+        return "no"
+    return "mixed"
+
+
 def _write_csv(path: Path, arm_records: Mapping[str, Mapping[str, Any]],
-               teacher_records: Mapping[str, Mapping[str, Any]]) -> None:
-    rows = [_flatten_record(record) for record in list(arm_records.values()) + list(teacher_records.values())]
+               teacher_records: Mapping[str, Mapping[str, Any]],
+               bands: Mapping[str, Sequence[int]]) -> None:
+    rows = [_flatten_record(record, bands) for record in list(arm_records.values()) + list(teacher_records.values())]
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
@@ -491,9 +528,60 @@ def _write_csv(path: Path, arm_records: Mapping[str, Mapping[str, Any]],
             writer.writerow(row)
 
 
+def evaluate_saved_teacher(cfg: Mapping[str, Any], family: str, seed: int, device: torch.device,
+                           dtype: torch.dtype, checkpoint_path: Path) -> Dict[str, Any]:
+    """Evaluate a saved frozen teacher on **Validation** (used for the Q3 teacher-quality gate)."""
+    schedule = VPSchedule.from_config(cfg)
+    family_cfg, dgp, splits, oracle = _build(cfg, family, seed, device, dtype)
+    mask = compute_informative_levels(oracle, splits, schedule, family_cfg)
+    model = MDN.from_config(family_cfg).to(device)
+    payload = torch.load(checkpoint_path, map_location=device)
+    model.load_state_dict(payload["model_state"])
+    model.eval()
+    provider = TeacherProvider(model)
+    evaluation = _evaluate(provider, oracle, splits, schedule, family_cfg, "val", mask["mask"],
+                           device, dtype, allow_test=False)
+    return {
+        "phase": "m3_teacher_val",
+        "arm": "teacher",
+        "family": family,
+        "seed": int(seed),
+        "lambda_j": 0.0,
+        "train": {"best_step": int(payload.get("best_step", -1)),
+                  "best_val": float(payload.get("best_val", float("nan")))},
+        "jacobian": evaluation,
+    }
+
+
+def aggregate_saved(cfg: Mapping[str, Any], families: Sequence[str], seeds: Sequence[int],
+                    device: torch.device, dtype: torch.dtype,
+                    teacher_val_records: Optional[Mapping[str, Mapping[str, Any]]] = None,
+                    logger=None) -> Dict[str, Any]:
+    """Re-aggregate saved M3 per-run records (no retraining) and write summary/CSV."""
+    logger = logger or get_logger()
+    reports_dir = Path(cfg["run"]["reports_dir"])
+    out_dir = reports_dir / "results" / "m3"
+    bands = cfg["eval"]["bands"]
+    arm_records: Dict[str, Dict[str, Any]] = {}
+    teacher_records: Dict[str, Dict[str, Any]] = {}
+    for family in families:
+        for seed in seeds:
+            for arm_key in ("A", "B", "C", "D"):
+                path = out_dir / f"{family}_s{seed}_{arm_key}.json"
+                arm_records[f"{family}_s{seed}_{arm_key}"] = load_json(path)
+            teacher_path = out_dir / f"{family}_s{seed}_teacher.json"
+            teacher_records[f"{family}_s{seed}"] = load_json(teacher_path)
+    summary = _aggregate(arm_records, teacher_records, cfg, families, seeds, bands,
+                         teacher_val_records=teacher_val_records)
+    write_json(out_dir / "m3_summary.json", summary)
+    _write_csv(out_dir / "m3_arm_metrics.csv", arm_records, teacher_records, bands)
+    logger.info("M3 re-aggregation done -> %s", out_dir / "m3_summary.json")
+    return {"records": arm_records, "teacher_records": teacher_records, "summary": summary}
+
+
 def run(cfg: Mapping[str, Any], families: Optional[Sequence[str]] = None,
         seeds: Optional[Sequence[int]] = None, device_name: Optional[str] = None,
-        logger=None, run_pilot: bool = True) -> Dict[str, Any]:
+        logger=None, run_pilot: bool = False) -> Dict[str, Any]:
     logger = logger or get_logger()
     families = list(families or cfg["data"]["families"])
     seeds = list(seeds or cfg["run"]["seeds"])

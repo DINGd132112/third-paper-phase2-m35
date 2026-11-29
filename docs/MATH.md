@@ -171,7 +171,7 @@ $J_\theta=\partial_c s_\theta$，$s_\theta=-\varepsilon_\theta/\sigma$，因此
 $J_\theta=-\frac1\sigma\partial_c\varepsilon_\theta$。
 $J_\theta$ 对网络参数 $\theta$ 的梯度需要二阶自动微分：
 `grad(s.sum(), c, create_graph=True)` 后对 $L_J$ 调用 `backward()`（PyTorch 支持）。
-单元测试：`tests/test_jacobian_loss.py` 用 float64 有限差分验证
+单元测试：`tests/test_losses.py` 用 float64 有限差分验证
 $\varepsilon_\theta$ 对 $c$ 的自动微分 Jacobian（误差 $<10^{-8}$）。
 
 ### 6.2 梯度结构性质（写入梯度诊断）

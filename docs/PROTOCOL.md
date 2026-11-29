@@ -1,11 +1,21 @@
 # Phase II 冻结协议：Sensitivity-Aware Conditional Diffusion（M0–M3）
 
-> 状态：**冻结（v1.2，2026-11-30 M0 独立评审后修订）**。本文件是本阶段唯一实验协议来源。
+> 状态：**冻结（v1.3，2026-11-30 M0/M1/M2 评审后修订）**。本文件是本阶段唯一实验协议来源。
 > 任何参数、定义或评价口径的改动都必须：(1) 修改本文件并升版本；(2) 在 `reports/` 留下 amendment 记录；
 > (3) 重新生成受影响的结果。禁止静默修改。
 >
 > 依据：项目任务书（M0–M3 范围、数学约束、A/B/C/D 实验臂、Non-Oracle 限制）。
 > 数学推导见 `docs/MATH.md`。
+>
+> **v1.3 变更记录（M1/M2/M3 评审闭环；M3 结论不受影响）**：
+> 1. §6.2 informative-mask 的 cross-RMS 明确为**元素均方根**（对样本与 $j\ne i$ 维度取均值），
+>    与 M0 起所有代码/证据一致；若按 v1.2 字面（先对 $j$ 求和）mixture 的 mask 会多 1 个尺度，
+>    但代码与已冻结 mask 未变（gaussian 20 / mixture 0–14 / student_t 0–18）。
+> 2. §6.3(7) 明确：band 指标必须先与 informative mask 求交（实现已修正）。
+> 3. §6.4 明确总体结论的"三族一致"操作化：三族全 yes→yes，全 no→no，否则 `mixed`（实现已修正）。
+> 4. §4 补记 λ_J pilot 的时序：pilot（Val-only）→ λ 写入配置并提交（9a876ae）→ 才开始 M3 Test 评价；
+>    Q2/Q3 数值口径的文本澄清在 Test 评价已开始后补记，但代码语义在 Test 前已冻结（见 §4 注）。
+> 5. §5 补记：Q3 的 Teacher 质量门槛使用 **Val** 指标（teacher 不接触 Test；实现已修正）。
 >
 > **v1.2 变更记录（M0 评审闭环）**：
 > 1. DGP 依赖机制 v1.1：三种族共享真值图，但分别为条件均值 / 高阶矩 / 条件尺度依赖。
@@ -222,8 +232,9 @@ $$
 ### 6.2 informative 噪声尺度（预注册）
 
 $\alpha(\sigma)\to0$ 时条件敏感性按 $\alpha$ 的幂次衰减。在 **Val** 上用 Oracle 计算每个尺度的 cross-RMS
+（**元素均方根**：对样本与 $j\ne i$ 维度取均值，即 `sqrt(mean_{sample,j≠i} J*^2)`；v1.3 起明确）：
 $$
-\mathrm{RMS}_k=\sqrt{\mathbb E_{\text{样本},i}\sum_{j\ne i}\left[J^\ast_{j}\right]^2},
+\mathrm{RMS}_k=\sqrt{\mathbb E_{\text{样本}}\,\mathbb E_{j\ne i}\left[J^\ast_{j}\right]^2},
 $$
 若 $\mathrm{RMS}_k<10^{-3}$（`eval.informative_rms_threshold`）定义该尺度为"无信息尺度"，不纳入 headline 聚合
 （仍逐尺度报告）。mask 计算冻结参数：**Val 划分、Oracle、`eval.n_probe=512`、`eval.seed=777`**；
@@ -258,17 +269,22 @@ M3 用相同代码与配置重新计算（确定性，结果一致）。
   - 否则"否"。
 - **Q2：Oracle-JA Diffusion 是否能够恢复真实 Jacobian？**
   - "是"：overall cross-Pearson $\ge$ `q2.cross_pearson_min` **且** cross-NRMSE $\le$ `q2.cross_nrmse_max`
-    **且** overlap energy ratio $\in[$`q2.energy_min`$, $`q2.energy_max`$]$ **且** 相对 A 臂在
-    $\ge$ `q2.improve_fraction_min` 的 (seed, target, band) 单元上 Pearson 提升；
+    **且** overlap energy ratio $\in[$`q2.energy_min`$, $`q2.energy_max`$]$ **且** 相对 A 臂的 Pearson
+    提升单元比例 $\ge$ `q2.improve_fraction_min`。**单元定义**：对每个 (seed, active target, noise band)
+    计算该带内 informative 尺度上的平均 cross-Pearson，B 的单元值 > A 的单元值记为该单元提升；
+    比例 = 提升单元数 / 可比单元总数。
   - "部分"：cross-Pearson $\ge$ `q2.partial_pearson_min`；
   - 否则"否"。
 - **Q3：Non-Oracle-JA Diffusion 能否通过 Data-driven Teacher 学习敏感性？**
   - "是"：overall cross-Pearson $\ge$ `q3.cross_pearson_min` **且** cross-NRMSE $\le$ `q3.cross_nrmse_max`
-    **且** $(C-A)/(B-A)$ 的 Pearson 增益比例 $\ge$ `q3.gain_fraction_min`
-    **且** Teacher 自身 overall cross-Pearson $\ge$ `q3.teacher_pearson_min`；
-  - "部分"：cross-Pearson $\ge$ `q3.partial_pearson_min` 或增益比例 $\ge$ `q3.partial_gain_fraction_min`；
+    **且** 增益比例 $\rho\ge$ `q3.gain_fraction_min` **且** Teacher 自身 overall cross-Pearson
+    $\ge$ `q3.teacher_pearson_min`。**增益比例定义**：先对每族取各臂 seed 平均的 overall cross-Pearson，
+    $\rho_{\text{family}}=(C-A)/(B-A)$；总体 $\rho$ = 各族 $\rho_{\text{family}}$ 的等权平均
+    （若 $B-A\le0$ 则该族无定义，报告 NaN 并注明）。
+  - "部分"：cross-Pearson $\ge$ `q3.partial_pearson_min` 或 $\rho\ge$ `q3.partial_gain_fraction_min`；
   - 否则"否"。
-- 判定以 3 个 DGP 族分别报告；总体结论 = 三族结论一致时成立，否则如实报告分族差异，不得只报总体。
+- 判定以 3 个 DGP 族分别报告；**总体结论仅在三种族 verdict 完全一致时成立**
+  （全 yes → yes；全 no → no；否则记为 `mixed` 并如实报告分族差异），不得只报总体。
 
 ## 7. 结果解释约定
 

@@ -7,7 +7,7 @@
 **证据生成时的 Git 状态**：`commit=e850758`，`dirty=yes`（`dirty_paths` 仅含本次运行自身写的
 `reports/logs/m0_foundation.log` 与工作区中与本阶段无关的旧文件，manifest 中完整记录）。
 **环境**：Windows / Python 3.9.13 / PyTorch 2.7.0.dev+cu128 / RTX 5080（M0 用 CPU float64）。
-**协议**：`docs/PROTOCOL.md` v1.2（冻结）、`docs/MATH.md`。
+**协议**：`docs/PROTOCOL.md` v1.3（M0 时点为 v1.2；v1.3 的修订为评审后口径澄清，见协议变更记录）、`docs/MATH.md`。
 
 ---
 
