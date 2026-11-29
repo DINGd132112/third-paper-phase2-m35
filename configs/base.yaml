@@ -1,0 +1,90 @@
+# Phase-II 冻结超参（docs/PROTOCOL.md §9）。所有运行都从这里继承/覆盖。
+run:
+  name: base
+  seeds: [0, 1, 2, 3, 4]
+  device: cuda
+  dtype: float32
+  artifacts_dir: artifacts
+  reports_dir: reports
+  repo_root: ".."
+
+data:
+  n_nodes: 5
+  order: 1
+  family: gaussian
+  families: [gaussian, mixture, student_t]
+  sources:
+    nodes: [0, 1]
+    phi: [0.6, 0.5]
+    scale: [0.5, 0.5]
+  targets:
+    nodes: [2, 3, 4]
+    phi: [0.5, 0.4, 0.5]
+    scale: [1.0, 1.0, 1.0]
+  dependence:
+    edges:
+      - {src: 0, dst: 2, mean_coef: 0.8}
+      - {src: 1, dst: 3, mean_coef: 0.9}
+      - {src: 0, dst: 4, mean_coef: 0.6}
+      - {src: 1, dst: 4, mean_coef: 0.6}
+  mixture:
+    c: 2.0
+    m: 1.5
+  student_t:
+    nu: 5.0
+    a: 1.0
+  splits:
+    burn_in: 200
+    train: {n: 12000, seed_base: 10001}
+    cal:   {n: 4000,  seed_base: 20001}
+    val:   {n: 4000,  seed_base: 30001}
+    test:  {n: 4000,  seed_base: 40001}
+
+schedule:
+  n_levels: 20
+
+teacher:
+  n_components: 4
+  hidden: [128, 128]
+  activation: silu
+  lr: 0.002
+  weight_decay: 0.0001
+  batch_size: 512
+  steps: 2000
+  eval_every: 100
+  grad_clip: 5.0
+  log_scale_min: -8.0
+  log_scale_max: 3.0
+  n_eval_batches: 8
+  eval_batch_size: 512
+
+diffusion:
+  hidden: [128, 128]
+  activation: silu
+  sigma_features: 8
+  node_embedding: 8
+  lr: 0.002
+  weight_decay: 0.0001
+  batch_size: 512
+  steps: 3000
+  eval_every: 100
+  grad_clip: 5.0
+  n_eval_batches: 8
+  eval_batch_size: 512
+  dsm_weight: one
+  jacobian:
+    target: none
+    lambda_j: 0.0
+    weight_mode: identity
+    sigma_weight: one
+    diag_every: 100
+
+eval:
+  n_samples: 2048
+  batch_size: 512
+  seed: 777
+  report_levels: [2, 9, 16]
+  bands:
+    low: [0, 7]
+    mid: [7, 14]
+    high: [14, 20]

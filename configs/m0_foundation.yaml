@@ -1,0 +1,18 @@
+# M0：基础数学验证（Oracle 密度 / Score / Jacobian、DGP、独立划分）。
+defaults: base.yaml
+
+run:
+  name: m0_foundation
+
+data:
+  families: [gaussian, mixture, student_t]
+
+m0:
+  n_grid: 64              # 有限差分与积分验证的样本数
+  fd_h: 1.0e-5           # 中心差分步长（float64）
+  tol_fd_score: 1.0e-6   # |=score - fd(log p)| 绝对误差上限
+  tol_fd_jac: 1.0e-5     # |J - fd(score wrt c)| 绝对误差上限
+  tol_t_density: 1.0e-4  # Student-t 加噪密度相对误差上限
+  n_pairs: 2000          # 逐样本 Oracle 统计（真/假边分离）
+  informative_rms_threshold: 1.0e-3   # cross-RMS(J*) 低于此值的噪声尺度定义为"无信息尺度"（M3 聚合时排除）
+  val_split: val

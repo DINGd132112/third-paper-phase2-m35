@@ -1,0 +1,18 @@
+# M2：VP Conditional Diffusion（ε prediction / Score 转换 / DSM / Standard Trainer）。
+defaults: base.yaml
+
+run:
+  name: m2_diffusion
+
+data:
+  families: [gaussian, mixture, student_t]
+
+diffusion:
+  jacobian:
+    target: none
+    lambda_j: 0.0
+
+m2:
+  eval_split: val        # M2 报告只使用 Val；Test 留给 M3
+  n_eval: 2048
+  noise_levels: [2, 9, 16]

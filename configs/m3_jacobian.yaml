@@ -1,0 +1,31 @@
+# M3：Jacobian-aware Diffusion（Oracle-JA / Non-Oracle-JA / 梯度诊断 / 多尺度评价 / A-D 臂）。
+defaults: base.yaml
+
+run:
+  name: m3_jacobian
+
+data:
+  families: [gaussian, mixture, student_t]
+
+diffusion:
+  jacobian:
+    target: none          # 每个实验臂运行时覆盖
+    lambda_j: 0.03        # pilot 冻结后写回（见 m3.lambda_pilot）
+    weight_mode: identity
+    sigma_weight: one
+    diag_every: 100
+
+m3:
+  # §4 预注册：lambda_J 仅用 Val 上的 pilot 冻结；Test 不参与。
+  lambda_pilot:
+    family: gaussian
+    seed: 0
+    lambda_grid: [0.001, 0.003, 0.01, 0.03, 0.1]
+    max_dsm_degradation: 0.05
+  arms:
+    A: {jacobian_target: none,   name: standard_diffusion}
+    B: {jacobian_target: oracle, name: oracle_ja_diffusion}
+    C: {jacobian_target: teacher, name: nonoracle_ja_diffusion}
+    D: {jacobian_target: teacher, name: jacobian_mdn}
+  eval_split: test        # 只在最终评价使用一次
+  n_eval: 2048

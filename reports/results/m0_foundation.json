@@ -1,0 +1,408 @@
+{
+  "run": "m0_foundation",
+  "report_split": "val",
+  "families": {
+    "gaussian": {
+      "splits": {
+        "seeds": {
+          "train": 10001,
+          "cal": 20001,
+          "val": 30001,
+          "test": 40001
+        },
+        "shapes": {
+          "train": [
+            12000,
+            5
+          ],
+          "cal": [
+            4000,
+            5
+          ],
+          "val": [
+            4000,
+            5
+          ],
+          "test": [
+            4000,
+            5
+          ]
+        },
+        "standardizer": {
+          "mean": [
+            -0.006902965988291568,
+            0.004528108965954005,
+            0.007124391698033481,
+            0.017898083900807025,
+            0.009164205225109936
+          ],
+          "std": [
+            0.6168477886662203,
+            0.5710425731783547,
+            1.3725096019473895,
+            1.284811407426203,
+            1.393585318345029
+          ]
+        },
+        "train_standardised_mean_abs_max": 1.8685053504441385e-16,
+        "train_standardised_std_dev_max": 5.10702591327572e-15,
+        "max_abs_corr_with_train": {
+          "cal": 0.054082336235340124,
+          "val": 0.05496381676241031,
+          "test": 0.02834042370549859
+        }
+      },
+      "checks": {
+        "noise_levels_checked": [
+          0,
+          6,
+          13,
+          19
+        ],
+        "score_fd_max_abs_err": 1.6112888800989822e-10,
+        "score_fd_tolerance": 1e-06,
+        "score_fd_pass": true,
+        "jacobian_fd_max_abs_err": 4.5089210143345326e-11,
+        "jacobian_fd_tolerance": 1e-05,
+        "jacobian_fd_pass": true,
+        "nonedge_jacobian_max_abs": 0.0,
+        "nonedge_zero_pass": true,
+        "true_edge_min_mean_abs_jacobian": 0.01842297697831668,
+        "true_edge_max_mean_abs_jacobian": 0.672092578286141,
+        "true_edge_level0_mean_abs_jacobian": 0.672092578286141,
+        "true_edge_nonzero_pass": true,
+        "all_pass": true
+      },
+      "sensitivity": {
+        "auroc": 1.0,
+        "auprc": 1.0,
+        "n_pos": 4,
+        "n_neg": 16,
+        "min_true_edge_D": 0.08018834141862233,
+        "max_nontrue_edge_D": 0.0,
+        "level_rms_cross": [
+          0.058486712928607736,
+          0.05720899711874641,
+          0.055177315169923746,
+          0.052520396172935656,
+          0.04938820045332519,
+          0.04593239228005593,
+          0.042291174201282956,
+          0.03858008854509957,
+          0.034888426170857405,
+          0.03127979809539018,
+          0.02779518355288891,
+          0.024457038895918548,
+          0.021273503671515807,
+          0.01824216475668539,
+          0.015353152205542741,
+          0.012591534527943517,
+          0.00993908254336137,
+          0.007375511748545263,
+          0.004879319662279808,
+          0.0024283249265407087
+        ],
+        "informative_rms_threshold": 0.001,
+        "informative_levels": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    },
+    "mixture": {
+      "splits": {
+        "seeds": {
+          "train": 10001,
+          "cal": 20001,
+          "val": 30001,
+          "test": 40001
+        },
+        "shapes": {
+          "train": [
+            12000,
+            5
+          ],
+          "cal": [
+            4000,
+            5
+          ],
+          "val": [
+            4000,
+            5
+          ],
+          "test": [
+            4000,
+            5
+          ]
+        },
+        "standardizer": {
+          "mean": [
+            -0.003880453613693618,
+            -0.010262147791031666,
+            0.006649953891812399,
+            -0.0012602550610688104,
+            -0.029431967888088183
+          ],
+          "std": [
+            0.634452867293312,
+            0.5786953576397165,
+            1.1591194620474792,
+            1.082231556445252,
+            1.1520663230750154
+          ]
+        },
+        "train_standardised_mean_abs_max": 8.313720082734714e-17,
+        "train_standardised_std_dev_max": 2.6645352591003757e-15,
+        "max_abs_corr_with_train": {
+          "cal": 0.05940854758493928,
+          "val": 0.01930336720920795,
+          "test": 0.037190836253296805
+        }
+      },
+      "checks": {
+        "noise_levels_checked": [
+          0,
+          6,
+          13,
+          19
+        ],
+        "score_fd_max_abs_err": 1.3096614071006485e-10,
+        "score_fd_tolerance": 1e-06,
+        "score_fd_pass": true,
+        "jacobian_fd_max_abs_err": 3.0335023382122017e-10,
+        "jacobian_fd_tolerance": 1e-05,
+        "jacobian_fd_pass": true,
+        "nonedge_jacobian_max_abs": 0.0,
+        "nonedge_zero_pass": true,
+        "true_edge_min_mean_abs_jacobian": 1.66458400547535e-05,
+        "true_edge_max_mean_abs_jacobian": 0.4400089224580816,
+        "true_edge_level0_mean_abs_jacobian": 0.4400089224580816,
+        "true_edge_nonzero_pass": true,
+        "all_pass": true
+      },
+      "sensitivity": {
+        "auroc": 1.0,
+        "auprc": 1.0,
+        "n_pos": 4,
+        "n_neg": 16,
+        "min_true_edge_D": 0.036195129901791065,
+        "max_nontrue_edge_D": 0.0,
+        "level_rms_cross": [
+          0.052535050370729794,
+          0.04899381581304496,
+          0.044325993743147905,
+          0.038340480550020505,
+          0.03207737460931559,
+          0.02622741452662946,
+          0.020458928016191126,
+          0.015962049561524114,
+          0.011748029564692371,
+          0.008637969577430911,
+          0.006275550373532077,
+          0.004425872566176122,
+          0.0029915845981499886,
+          0.0020573107495767437,
+          0.0012428726393674558,
+          0.0006868358783052765,
+          0.0003491700430626775,
+          0.0001446885938006978,
+          4.3550664612299915e-05,
+          5.135764561953025e-06
+        ],
+        "informative_rms_threshold": 0.001,
+        "informative_levels": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      }
+    },
+    "student_t": {
+      "splits": {
+        "seeds": {
+          "train": 10001,
+          "cal": 20001,
+          "val": 30001,
+          "test": 40001
+        },
+        "shapes": {
+          "train": [
+            12000,
+            5
+          ],
+          "cal": [
+            4000,
+            5
+          ],
+          "val": [
+            4000,
+            5
+          ],
+          "test": [
+            4000,
+            5
+          ]
+        },
+        "standardizer": {
+          "mean": [
+            -0.0026708999152530925,
+            0.007284177604877804,
+            -0.0218341000403526,
+            -0.03037187622486355,
+            -0.01777068633980663
+          ],
+          "std": [
+            0.8203000737394569,
+            0.7534873574153027,
+            1.9474252497659048,
+            1.7822127698262915,
+            1.9744760391132108
+          ]
+        },
+        "train_standardised_mean_abs_max": 2.1545728164558872e-16,
+        "train_standardised_std_dev_max": 2.4424906541753444e-15,
+        "max_abs_corr_with_train": {
+          "cal": 0.031831282846296584,
+          "val": 0.03319241441725105,
+          "test": 0.0626095547728208
+        }
+      },
+      "checks": {
+        "noise_levels_checked": [
+          0,
+          6,
+          13,
+          19
+        ],
+        "score_fd_max_abs_err": 1.0632659197540306e-09,
+        "score_fd_tolerance": 1e-06,
+        "score_fd_pass": true,
+        "jacobian_fd_max_abs_err": 7.240696930921331e-10,
+        "jacobian_fd_tolerance": 1e-05,
+        "jacobian_fd_pass": true,
+        "nonedge_jacobian_max_abs": 0.0,
+        "nonedge_zero_pass": true,
+        "true_edge_min_mean_abs_jacobian": 0.002033810768202332,
+        "true_edge_max_mean_abs_jacobian": 1.3704703274989578,
+        "true_edge_level0_mean_abs_jacobian": 1.3704703274989578,
+        "true_edge_nonzero_pass": true,
+        "student_t_quadrature_max_rel_err": 1.2805268594955128e-06,
+        "student_t_quadrature_tolerance": 0.0001,
+        "student_t_quadrature_pass": true,
+        "all_pass": true
+      },
+      "sensitivity": {
+        "auroc": 1.0,
+        "auprc": 1.0,
+        "n_pos": 4,
+        "n_neg": 16,
+        "min_true_edge_D": 0.21859564608338916,
+        "max_nontrue_edge_D": 0.0,
+        "level_rms_cross": [
+          0.13330816612308338,
+          0.11934043572384917,
+          0.10320150420172092,
+          0.0897539404360839,
+          0.07684763394347985,
+          0.06489072029294655,
+          0.05619724350639134,
+          0.0483373373888636,
+          0.04179446261735972,
+          0.03504793671314027,
+          0.030071454099625243,
+          0.02547005157913462,
+          0.02038510338488728,
+          0.01668939972063289,
+          0.013203743130866417,
+          0.009948874573389317,
+          0.006717035227919347,
+          0.00394212292055524,
+          0.0017618765450467585,
+          0.0004430815018231302
+        ],
+        "informative_rms_threshold": 0.001,
+        "informative_levels": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ]
+      }
+    }
+  },
+  "summary": {
+    "gaussian": {
+      "auroc": 1.0,
+      "auprc": 1.0,
+      "min_true_edge_D": 0.08018834141862233,
+      "max_nontrue_edge_D": 0.0,
+      "all_checks_pass": true
+    },
+    "mixture": {
+      "auroc": 1.0,
+      "auprc": 1.0,
+      "min_true_edge_D": 0.036195129901791065,
+      "max_nontrue_edge_D": 0.0,
+      "all_checks_pass": true
+    },
+    "student_t": {
+      "auroc": 1.0,
+      "auprc": 1.0,
+      "min_true_edge_D": 0.21859564608338916,
+      "max_nontrue_edge_D": 0.0,
+      "all_checks_pass": true
+    }
+  },
+  "config_hash": "1360aadaca8db7aefe32d8a53f00d375ca02da8e7e8be006835e8434cd80bfd5",
+  "git": {
+    "commit": "21de5b216fe69154eeb58ba53da8c52b5159adde",
+    "branch": "main",
+    "dirty": "yes"
+  },
+  "seed": 0
+}

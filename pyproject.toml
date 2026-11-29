@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sadiff"
+version = "0.1.0"
+description = "Sensitivity-Aware Conditional Diffusion framework (M0-M3)"
+requires-python = ">=3.9"
+dependencies = [
+  "numpy>=1.21",
+  "scipy>=1.7",
+  "torch>=2.0",
+  "PyYAML>=6.0",
+  "scikit-learn>=1.0",
+  "pandas>=1.3",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

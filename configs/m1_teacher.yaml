@@ -1,0 +1,13 @@
+# M1：MDN Teacher（条件密度 / 加噪 Score / Score Jacobian）与 Oracle 对照。
+defaults: base.yaml
+
+run:
+  name: m1_teacher
+
+data:
+  families: [gaussian, mixture, student_t]
+
+m1:
+  eval_split: val        # M1 报告只使用 Val；Test 留给 M3
+  n_eval: 2048
+  noise_levels: [2, 9, 16]
