@@ -29,11 +29,11 @@ from ..models.schedule import VPSchedule
 # deterministic evaluation inputs
 # ---------------------------------------------------------------------------
 def fixed_conditions(
-    splits: SplitData, split: str, target: int, n: int, eval_seed: int
+    splits: SplitData, split: str, target: int, n: int, eval_seed: int, allow_test: bool = False
 ) -> Tuple[np.ndarray, np.ndarray]:
     rng = np.random.default_rng(int(eval_seed) + 101 * int(target))
     cond, values = splits.sample_conditions(
-        split, int(target), int(n), rng, torch.device("cpu"), torch.float64
+        split, int(target), int(n), rng, torch.device("cpu"), torch.float64, allow_test=allow_test
     )
     return cond.numpy(), values.numpy()
 
@@ -118,12 +118,16 @@ def evaluate_jacobians(
     informative_mask: Optional[Sequence[int]] = None,
     provider_device: Optional[torch.device] = None,
     provider_dtype: torch.dtype = torch.float32,
+    allow_test: bool = False,
 ) -> Dict[str, Any]:
     """Evaluate a score/Jacobian provider against the oracle on ``split``.
 
     Returns per-level, per-band and overall metrics plus the dependency matrix.
-    ``split`` is ``"val"`` for M1/M2 and ``"test"`` only for the final M3 evaluation.
+    ``split`` is ``"val"`` for M1/M2 and ``"test"`` only for the final M3 evaluation
+    (which must pass ``allow_test=True``).
     """
+    if split == "test" and not allow_test:
+        raise PermissionError("refusing to evaluate on Test: pass allow_test=True only for the final M3 run")
     eval_cfg = cfg["eval"]
     n_samples = int(eval_cfg["n_samples"])
     eval_seed = int(eval_cfg["seed"])
@@ -138,13 +142,14 @@ def evaluate_jacobians(
     mask = np.asarray(informative_mask, dtype=bool)
 
     per_level: List[Dict[str, float]] = []
+    per_target_level: List[Dict[str, float]] = []
     dep_sum = np.zeros((n_nodes, n_nodes), dtype=np.float64)     # [src, dst]
     dep_count = np.zeros((n_nodes, n_nodes), dtype=np.float64)
     for level in levels:
         cross_p, cross_n, cross_e, full_p, full_n, score_rmse, score_p = [], [], [], [], [], [], []
         active_targets = 0
         for target in range(n_nodes):
-            cond, y = fixed_conditions(splits, split, target, n_samples, eval_seed)
+            cond, y = fixed_conditions(splits, split, target, n_samples, eval_seed, allow_test=allow_test)
             cross = [j for j in range(n_nodes) if j != target]
             eps = fixed_noise(n_samples, level, target, eval_seed)
 
@@ -172,10 +177,20 @@ def evaluate_jacobians(
             # matrix (spurious sensitivity there is a false positive signal).
             oracle_cross_norm = float(np.sqrt(np.mean(jac_star_np[:, cross] ** 2)))
             if oracle_cross_norm > 1e-10:
-                cross_p.append(pearson(jac_pred_np[:, cross], jac_star_np[:, cross]))
-                cross_n.append(normalized_rmse(jac_pred_np[:, cross], jac_star_np[:, cross]))
-                cross_e.append(energy_ratio(jac_pred_np[:, cross], jac_star_np[:, cross]))
+                cp = pearson(jac_pred_np[:, cross], jac_star_np[:, cross])
+                cn = normalized_rmse(jac_pred_np[:, cross], jac_star_np[:, cross])
+                ce = energy_ratio(jac_pred_np[:, cross], jac_star_np[:, cross])
+                cross_p.append(cp)
+                cross_n.append(cn)
+                cross_e.append(ce)
                 active_targets += 1
+                per_target_level.append({
+                    "target": int(target),
+                    "level": int(level),
+                    "cross_pearson": float(cp),
+                    "cross_nrmse": float(cn),
+                    "cross_energy": float(ce),
+                })
             full_p.append(pearson(jac_pred_np, jac_star_np))
             full_n.append(normalized_rmse(jac_pred_np, jac_star_np))
             score_rmse.append(float(np.sqrt(np.mean((s_pred_np - s_star_np) ** 2))))
@@ -218,6 +233,7 @@ def evaluate_jacobians(
         "levels": levels,
         "informative_levels": informative_levels,
         "per_level": per_level,
+        "per_target_level": per_target_level,
         "per_band": _band_aggregate(per_level, bands, levels),
         "overall": overall,
         "detection": detection,

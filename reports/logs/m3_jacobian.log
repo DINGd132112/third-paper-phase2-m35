@@ -1,0 +1,339 @@
+02:32:16 | INFO | config=D:\第三篇论文\phase2\configs\m3_jacobian.yaml
+02:32:16 | INFO | config_hash=359d5fd8e02ed5dd04050a764c736bd8c2a124ff62a5f10b99328087c3ef1f7f
+02:32:17 | INFO | [diffusion s0] step 100/3000 trainDSM=0.5441 valDSM=0.4659 valTotal=0.4659
+02:32:18 | INFO | [diffusion s0] step 200/3000 trainDSM=0.4524 valDSM=0.4488 valTotal=0.4488
+02:32:18 | INFO | [diffusion s0] step 300/3000 trainDSM=0.4383 valDSM=0.4479 valTotal=0.4479
+02:32:18 | INFO | [diffusion s0] step 400/3000 trainDSM=0.4374 valDSM=0.4473 valTotal=0.4473
+02:32:18 | INFO | [diffusion s0] step 500/3000 trainDSM=0.4416 valDSM=0.4447 valTotal=0.4447
+02:32:18 | INFO | [diffusion s0] step 600/3000 trainDSM=0.4402 valDSM=0.4409 valTotal=0.4409
+02:32:18 | INFO | [diffusion s0] step 700/3000 trainDSM=0.4354 valDSM=0.4445 valTotal=0.4445
+02:32:19 | INFO | [diffusion s0] step 800/3000 trainDSM=0.4333 valDSM=0.4419 valTotal=0.4419
+02:32:19 | INFO | [diffusion s0] step 900/3000 trainDSM=0.4316 valDSM=0.4422 valTotal=0.4422
+02:32:19 | INFO | [diffusion s0] step 1000/3000 trainDSM=0.4331 valDSM=0.4393 valTotal=0.4393
+02:32:19 | INFO | [diffusion s0] step 1100/3000 trainDSM=0.4347 valDSM=0.4377 valTotal=0.4377
+02:32:19 | INFO | [diffusion s0] step 1200/3000 trainDSM=0.4418 valDSM=0.4390 valTotal=0.4390
+02:32:19 | INFO | [diffusion s0] step 1300/3000 trainDSM=0.4392 valDSM=0.4441 valTotal=0.4441
+02:32:20 | INFO | [diffusion s0] step 1400/3000 trainDSM=0.4338 valDSM=0.4431 valTotal=0.4431
+02:32:20 | INFO | [diffusion s0] step 1500/3000 trainDSM=0.4287 valDSM=0.4419 valTotal=0.4419
+02:32:20 | INFO | [diffusion s0] step 1600/3000 trainDSM=0.4376 valDSM=0.4404 valTotal=0.4404
+02:32:20 | INFO | [diffusion s0] step 1700/3000 trainDSM=0.4454 valDSM=0.4388 valTotal=0.4388
+02:32:20 | INFO | [diffusion s0] step 1800/3000 trainDSM=0.4339 valDSM=0.4394 valTotal=0.4394
+02:32:20 | INFO | [diffusion s0] step 1900/3000 trainDSM=0.4336 valDSM=0.4382 valTotal=0.4382
+02:32:21 | INFO | [diffusion s0] step 2000/3000 trainDSM=0.4319 valDSM=0.4405 valTotal=0.4405
+02:32:21 | INFO | [diffusion s0] step 2100/3000 trainDSM=0.4332 valDSM=0.4420 valTotal=0.4420
+02:32:21 | INFO | [diffusion s0] step 2200/3000 trainDSM=0.4403 valDSM=0.4380 valTotal=0.4380
+02:32:21 | INFO | [diffusion s0] step 2300/3000 trainDSM=0.4335 valDSM=0.4371 valTotal=0.4371
+02:32:21 | INFO | [diffusion s0] step 2400/3000 trainDSM=0.4397 valDSM=0.4399 valTotal=0.4399
+02:32:22 | INFO | [diffusion s0] step 2500/3000 trainDSM=0.4386 valDSM=0.4404 valTotal=0.4404
+02:32:22 | INFO | [diffusion s0] step 2600/3000 trainDSM=0.4353 valDSM=0.4400 valTotal=0.4400
+02:32:22 | INFO | [diffusion s0] step 2700/3000 trainDSM=0.4321 valDSM=0.4404 valTotal=0.4404
+02:32:22 | INFO | [diffusion s0] step 2800/3000 trainDSM=0.4312 valDSM=0.4401 valTotal=0.4401
+02:32:22 | INFO | [diffusion s0] step 2900/3000 trainDSM=0.4366 valDSM=0.4385 valTotal=0.4385
+02:32:22 | INFO | [diffusion s0] step 3000/3000 trainDSM=0.4380 valDSM=0.4394 valTotal=0.4394
+02:32:23 | INFO | [pilot] lambda=0 baseline: crossP=0.9696 NRMSE=0.3227 valDSM=0.4394
+02:32:24 | INFO | [diffusion diag s0 step 100] |g_dsm|=3.795e-01 |g_j|=1.152e-04 cos=0.027 zero_jac_params=1/9
+02:32:24 | INFO | [diffusion s0] step 100/3000 trainDSM=0.5287 valDSM=0.4592 valTotal=0.4592
+02:32:25 | INFO | [diffusion diag s0 step 200] |g_dsm|=3.509e-01 |g_j|=6.216e-05 cos=0.012 zero_jac_params=1/9
+02:32:25 | INFO | [diffusion s0] step 200/3000 trainDSM=0.4487 valDSM=0.4498 valTotal=0.4498
+02:32:26 | INFO | [diffusion diag s0 step 300] |g_dsm|=3.386e-01 |g_j|=6.102e-05 cos=0.064 zero_jac_params=1/9
+02:32:26 | INFO | [diffusion s0] step 300/3000 trainDSM=0.4377 valDSM=0.4487 valTotal=0.4487
+02:32:27 | INFO | [diffusion diag s0 step 400] |g_dsm|=1.948e-01 |g_j|=6.684e-05 cos=-0.043 zero_jac_params=1/9
+02:32:27 | INFO | [diffusion s0] step 400/3000 trainDSM=0.4375 valDSM=0.4508 valTotal=0.4508
+02:32:28 | INFO | [diffusion diag s0 step 500] |g_dsm|=1.827e-01 |g_j|=4.550e-05 cos=0.078 zero_jac_params=1/9
+02:32:28 | INFO | [diffusion s0] step 500/3000 trainDSM=0.4416 valDSM=0.4452 valTotal=0.4452
+02:32:29 | INFO | [diffusion diag s0 step 600] |g_dsm|=9.953e-02 |g_j|=3.608e-05 cos=-0.072 zero_jac_params=1/9
+02:32:29 | INFO | [diffusion s0] step 600/3000 trainDSM=0.4410 valDSM=0.4434 valTotal=0.4434
+02:32:30 | INFO | [diffusion diag s0 step 700] |g_dsm|=2.372e-01 |g_j|=4.893e-05 cos=-0.032 zero_jac_params=1/9
+02:32:30 | INFO | [diffusion s0] step 700/3000 trainDSM=0.4357 valDSM=0.4464 valTotal=0.4464
+02:32:31 | INFO | [diffusion diag s0 step 800] |g_dsm|=2.659e-01 |g_j|=4.293e-05 cos=0.419 zero_jac_params=1/9
+02:32:31 | INFO | [diffusion s0] step 800/3000 trainDSM=0.4338 valDSM=0.4423 valTotal=0.4423
+02:32:32 | INFO | [diffusion diag s0 step 900] |g_dsm|=2.750e-01 |g_j|=2.571e-05 cos=-0.031 zero_jac_params=1/9
+02:32:32 | INFO | [diffusion s0] step 900/3000 trainDSM=0.4320 valDSM=0.4438 valTotal=0.4438
+02:32:33 | INFO | [diffusion diag s0 step 1000] |g_dsm|=1.642e-01 |g_j|=2.238e-05 cos=-0.016 zero_jac_params=1/9
+02:32:33 | INFO | [diffusion s0] step 1000/3000 trainDSM=0.4333 valDSM=0.4391 valTotal=0.4391
+02:32:34 | INFO | [diffusion diag s0 step 1100] |g_dsm|=1.935e-01 |g_j|=2.080e-05 cos=-0.080 zero_jac_params=1/9
+02:32:34 | INFO | [diffusion s0] step 1100/3000 trainDSM=0.4345 valDSM=0.4380 valTotal=0.4380
+02:32:34 | INFO | [diffusion diag s0 step 1200] |g_dsm|=1.449e-01 |g_j|=4.264e-05 cos=0.082 zero_jac_params=1/9
+02:32:34 | INFO | [diffusion s0] step 1200/3000 trainDSM=0.4421 valDSM=0.4398 valTotal=0.4398
+02:32:35 | INFO | [diffusion diag s0 step 1300] |g_dsm|=1.613e-01 |g_j|=2.754e-05 cos=0.354 zero_jac_params=1/9
+02:32:35 | INFO | [diffusion s0] step 1300/3000 trainDSM=0.4394 valDSM=0.4448 valTotal=0.4448
+02:32:36 | INFO | [diffusion diag s0 step 1400] |g_dsm|=2.006e-01 |g_j|=2.576e-05 cos=0.320 zero_jac_params=1/9
+02:32:36 | INFO | [diffusion s0] step 1400/3000 trainDSM=0.4337 valDSM=0.4419 valTotal=0.4419
+02:32:37 | INFO | [diffusion diag s0 step 1500] |g_dsm|=1.742e-01 |g_j|=3.089e-05 cos=0.480 zero_jac_params=1/9
+02:32:37 | INFO | [diffusion s0] step 1500/3000 trainDSM=0.4285 valDSM=0.4409 valTotal=0.4409
+02:32:38 | INFO | [diffusion diag s0 step 1600] |g_dsm|=2.679e-01 |g_j|=2.313e-05 cos=-0.115 zero_jac_params=1/9
+02:32:38 | INFO | [diffusion s0] step 1600/3000 trainDSM=0.4380 valDSM=0.4398 valTotal=0.4398
+02:32:39 | INFO | [diffusion diag s0 step 1700] |g_dsm|=1.679e-01 |g_j|=5.357e-05 cos=-0.047 zero_jac_params=1/9
+02:32:39 | INFO | [diffusion s0] step 1700/3000 trainDSM=0.4457 valDSM=0.4396 valTotal=0.4396
+02:32:40 | INFO | [diffusion diag s0 step 1800] |g_dsm|=1.341e-01 |g_j|=2.455e-05 cos=0.037 zero_jac_params=1/9
+02:32:40 | INFO | [diffusion s0] step 1800/3000 trainDSM=0.4340 valDSM=0.4395 valTotal=0.4395
+02:32:41 | INFO | [diffusion diag s0 step 1900] |g_dsm|=1.346e-01 |g_j|=2.240e-05 cos=0.226 zero_jac_params=1/9
+02:32:41 | INFO | [diffusion s0] step 1900/3000 trainDSM=0.4339 valDSM=0.4381 valTotal=0.4381
+02:32:42 | INFO | [diffusion diag s0 step 2000] |g_dsm|=2.044e-01 |g_j|=2.175e-05 cos=0.465 zero_jac_params=1/9
+02:32:42 | INFO | [diffusion s0] step 2000/3000 trainDSM=0.4322 valDSM=0.4413 valTotal=0.4413
+02:32:43 | INFO | [diffusion diag s0 step 2100] |g_dsm|=1.764e-01 |g_j|=3.210e-05 cos=0.181 zero_jac_params=1/9
+02:32:43 | INFO | [diffusion s0] step 2100/3000 trainDSM=0.4331 valDSM=0.4424 valTotal=0.4424
+02:32:43 | INFO | [diffusion diag s0 step 2200] |g_dsm|=1.870e-01 |g_j|=5.559e-05 cos=-0.452 zero_jac_params=1/9
+02:32:44 | INFO | [diffusion s0] step 2200/3000 trainDSM=0.4404 valDSM=0.4379 valTotal=0.4379
+02:32:44 | INFO | [diffusion diag s0 step 2300] |g_dsm|=2.196e-01 |g_j|=2.273e-05 cos=0.265 zero_jac_params=1/9
+02:32:44 | INFO | [diffusion s0] step 2300/3000 trainDSM=0.4336 valDSM=0.4375 valTotal=0.4375
+02:32:45 | INFO | [diffusion diag s0 step 2400] |g_dsm|=2.334e-01 |g_j|=1.309e-05 cos=0.592 zero_jac_params=1/9
+02:32:45 | INFO | [diffusion s0] step 2400/3000 trainDSM=0.4397 valDSM=0.4410 valTotal=0.4410
+02:32:46 | INFO | [diffusion diag s0 step 2500] |g_dsm|=1.421e-01 |g_j|=2.340e-05 cos=0.279 zero_jac_params=1/9
+02:32:46 | INFO | [diffusion s0] step 2500/3000 trainDSM=0.4387 valDSM=0.4411 valTotal=0.4411
+02:32:47 | INFO | [diffusion diag s0 step 2600] |g_dsm|=2.677e-01 |g_j|=3.944e-05 cos=0.726 zero_jac_params=1/9
+02:32:47 | INFO | [diffusion s0] step 2600/3000 trainDSM=0.4354 valDSM=0.4399 valTotal=0.4399
+02:32:48 | INFO | [diffusion diag s0 step 2700] |g_dsm|=1.177e-01 |g_j|=2.485e-05 cos=0.228 zero_jac_params=1/9
+02:32:48 | INFO | [diffusion s0] step 2700/3000 trainDSM=0.4322 valDSM=0.4411 valTotal=0.4411
+02:32:49 | INFO | [diffusion diag s0 step 2800] |g_dsm|=1.980e-01 |g_j|=3.376e-05 cos=0.568 zero_jac_params=1/9
+02:32:49 | INFO | [diffusion s0] step 2800/3000 trainDSM=0.4314 valDSM=0.4399 valTotal=0.4399
+02:32:50 | INFO | [diffusion diag s0 step 2900] |g_dsm|=2.905e-01 |g_j|=5.037e-05 cos=0.519 zero_jac_params=1/9
+02:32:50 | INFO | [diffusion s0] step 2900/3000 trainDSM=0.4368 valDSM=0.4390 valTotal=0.4390
+02:32:51 | INFO | [diffusion diag s0 step 3000] |g_dsm|=1.243e-01 |g_j|=4.333e-05 cos=-0.097 zero_jac_params=1/9
+02:32:51 | INFO | [diffusion s0] step 3000/3000 trainDSM=0.4382 valDSM=0.4394 valTotal=0.4394
+02:32:51 | INFO | [pilot] lambda=0.001 crossP=0.9769 NRMSE=0.3137 valDSM=0.4394
+02:32:52 | INFO | [diffusion diag s0 step 100] |g_dsm|=3.205e-01 |g_j|=3.994e-04 cos=0.087 zero_jac_params=1/9
+02:32:52 | INFO | [diffusion s0] step 100/3000 trainDSM=0.5235 valDSM=0.4603 valTotal=0.4604
+02:32:53 | INFO | [diffusion diag s0 step 200] |g_dsm|=2.276e-01 |g_j|=2.184e-04 cos=0.083 zero_jac_params=1/9
+02:32:53 | INFO | [diffusion s0] step 200/3000 trainDSM=0.4478 valDSM=0.4522 valTotal=0.4522
+02:32:54 | INFO | [diffusion diag s0 step 300] |g_dsm|=1.714e-01 |g_j|=2.077e-04 cos=0.063 zero_jac_params=1/9
+02:32:54 | INFO | [diffusion s0] step 300/3000 trainDSM=0.4370 valDSM=0.4477 valTotal=0.4477
+02:32:55 | INFO | [diffusion diag s0 step 400] |g_dsm|=1.619e-01 |g_j|=1.970e-04 cos=0.057 zero_jac_params=1/9
+02:32:55 | INFO | [diffusion s0] step 400/3000 trainDSM=0.4371 valDSM=0.4497 valTotal=0.4497
+02:32:56 | INFO | [diffusion diag s0 step 500] |g_dsm|=1.596e-01 |g_j|=1.300e-04 cos=0.089 zero_jac_params=1/9
+02:32:56 | INFO | [diffusion s0] step 500/3000 trainDSM=0.4406 valDSM=0.4449 valTotal=0.4449
+02:32:57 | INFO | [diffusion diag s0 step 600] |g_dsm|=1.261e-01 |g_j|=9.840e-05 cos=-0.070 zero_jac_params=1/9
+02:32:57 | INFO | [diffusion s0] step 600/3000 trainDSM=0.4403 valDSM=0.4417 valTotal=0.4417
+02:32:58 | INFO | [diffusion diag s0 step 700] |g_dsm|=2.236e-01 |g_j|=1.510e-04 cos=-0.007 zero_jac_params=1/9
+02:32:58 | INFO | [diffusion s0] step 700/3000 trainDSM=0.4354 valDSM=0.4446 valTotal=0.4446
+02:32:59 | INFO | [diffusion diag s0 step 800] |g_dsm|=2.135e-01 |g_j|=1.186e-04 cos=0.411 zero_jac_params=1/9
+02:32:59 | INFO | [diffusion s0] step 800/3000 trainDSM=0.4332 valDSM=0.4411 valTotal=0.4411
+02:33:00 | INFO | [diffusion diag s0 step 900] |g_dsm|=2.204e-01 |g_j|=8.184e-05 cos=0.110 zero_jac_params=1/9
+02:33:00 | INFO | [diffusion s0] step 900/3000 trainDSM=0.4317 valDSM=0.4400 valTotal=0.4400
+02:33:01 | INFO | [diffusion diag s0 step 1000] |g_dsm|=1.682e-01 |g_j|=6.381e-05 cos=0.001 zero_jac_params=1/9
+02:33:01 | INFO | [diffusion s0] step 1000/3000 trainDSM=0.4328 valDSM=0.4393 valTotal=0.4393
+02:33:01 | INFO | [diffusion diag s0 step 1100] |g_dsm|=1.521e-01 |g_j|=6.584e-05 cos=-0.052 zero_jac_params=1/9
+02:33:01 | INFO | [diffusion s0] step 1100/3000 trainDSM=0.4347 valDSM=0.4384 valTotal=0.4384
+02:33:02 | INFO | [diffusion diag s0 step 1200] |g_dsm|=1.624e-01 |g_j|=1.590e-04 cos=0.243 zero_jac_params=1/9
+02:33:02 | INFO | [diffusion s0] step 1200/3000 trainDSM=0.4418 valDSM=0.4398 valTotal=0.4398
+02:33:03 | INFO | [diffusion diag s0 step 1300] |g_dsm|=1.731e-01 |g_j|=8.406e-05 cos=0.341 zero_jac_params=1/9
+02:33:03 | INFO | [diffusion s0] step 1300/3000 trainDSM=0.4397 valDSM=0.4417 valTotal=0.4418
+02:33:04 | INFO | [diffusion diag s0 step 1400] |g_dsm|=1.883e-01 |g_j|=8.210e-05 cos=0.363 zero_jac_params=1/9
+02:33:04 | INFO | [diffusion s0] step 1400/3000 trainDSM=0.4337 valDSM=0.4411 valTotal=0.4411
+02:33:05 | INFO | [diffusion diag s0 step 1500] |g_dsm|=1.736e-01 |g_j|=9.742e-05 cos=0.444 zero_jac_params=1/9
+02:33:05 | INFO | [diffusion s0] step 1500/3000 trainDSM=0.4286 valDSM=0.4411 valTotal=0.4411
+02:33:06 | INFO | [diffusion diag s0 step 1600] |g_dsm|=2.286e-01 |g_j|=7.168e-05 cos=-0.066 zero_jac_params=1/9
+02:33:06 | INFO | [diffusion s0] step 1600/3000 trainDSM=0.4380 valDSM=0.4403 valTotal=0.4404
+02:33:07 | INFO | [diffusion diag s0 step 1700] |g_dsm|=1.545e-01 |g_j|=1.717e-04 cos=-0.043 zero_jac_params=1/9
+02:33:07 | INFO | [diffusion s0] step 1700/3000 trainDSM=0.4456 valDSM=0.4401 valTotal=0.4401
+02:33:08 | INFO | [diffusion diag s0 step 1800] |g_dsm|=1.390e-01 |g_j|=7.697e-05 cos=-0.024 zero_jac_params=1/9
+02:33:08 | INFO | [diffusion s0] step 1800/3000 trainDSM=0.4340 valDSM=0.4398 valTotal=0.4398
+02:33:09 | INFO | [diffusion diag s0 step 1900] |g_dsm|=1.358e-01 |g_j|=6.386e-05 cos=0.252 zero_jac_params=1/9
+02:33:09 | INFO | [diffusion s0] step 1900/3000 trainDSM=0.4337 valDSM=0.4378 valTotal=0.4378
+02:33:10 | INFO | [diffusion diag s0 step 2000] |g_dsm|=2.118e-01 |g_j|=7.017e-05 cos=0.468 zero_jac_params=1/9
+02:33:10 | INFO | [diffusion s0] step 2000/3000 trainDSM=0.4321 valDSM=0.4409 valTotal=0.4409
+02:33:11 | INFO | [diffusion diag s0 step 2100] |g_dsm|=1.486e-01 |g_j|=1.019e-04 cos=0.125 zero_jac_params=1/9
+02:33:11 | INFO | [diffusion s0] step 2100/3000 trainDSM=0.4331 valDSM=0.4411 valTotal=0.4411
+02:33:12 | INFO | [diffusion diag s0 step 2200] |g_dsm|=1.815e-01 |g_j|=1.542e-04 cos=-0.425 zero_jac_params=1/9
+02:33:12 | INFO | [diffusion s0] step 2200/3000 trainDSM=0.4403 valDSM=0.4381 valTotal=0.4381
+02:33:13 | INFO | [diffusion diag s0 step 2300] |g_dsm|=2.351e-01 |g_j|=5.390e-05 cos=0.185 zero_jac_params=1/9
+02:33:13 | INFO | [diffusion s0] step 2300/3000 trainDSM=0.4337 valDSM=0.4374 valTotal=0.4374
+02:33:14 | INFO | [diffusion diag s0 step 2400] |g_dsm|=2.293e-01 |g_j|=3.936e-05 cos=0.353 zero_jac_params=1/9
+02:33:14 | INFO | [diffusion s0] step 2400/3000 trainDSM=0.4394 valDSM=0.4403 valTotal=0.4403
+02:33:15 | INFO | [diffusion diag s0 step 2500] |g_dsm|=1.550e-01 |g_j|=6.656e-05 cos=0.235 zero_jac_params=1/9
+02:33:15 | INFO | [diffusion s0] step 2500/3000 trainDSM=0.4385 valDSM=0.4402 valTotal=0.4402
+02:33:16 | INFO | [diffusion diag s0 step 2600] |g_dsm|=2.518e-01 |g_j|=9.483e-05 cos=0.719 zero_jac_params=1/9
+02:33:16 | INFO | [diffusion s0] step 2600/3000 trainDSM=0.4355 valDSM=0.4398 valTotal=0.4398
+02:33:16 | INFO | [diffusion diag s0 step 2700] |g_dsm|=1.020e-01 |g_j|=7.668e-05 cos=0.152 zero_jac_params=1/9
+02:33:17 | INFO | [diffusion s0] step 2700/3000 trainDSM=0.4322 valDSM=0.4408 valTotal=0.4408
+02:33:17 | INFO | [diffusion diag s0 step 2800] |g_dsm|=1.919e-01 |g_j|=9.241e-05 cos=0.505 zero_jac_params=1/9
+02:33:17 | INFO | [diffusion s0] step 2800/3000 trainDSM=0.4312 valDSM=0.4390 valTotal=0.4390
+02:33:18 | INFO | [diffusion diag s0 step 2900] |g_dsm|=3.030e-01 |g_j|=1.687e-04 cos=0.554 zero_jac_params=1/9
+02:33:18 | INFO | [diffusion s0] step 2900/3000 trainDSM=0.4367 valDSM=0.4381 valTotal=0.4381
+02:33:19 | INFO | [diffusion diag s0 step 3000] |g_dsm|=1.297e-01 |g_j|=1.136e-04 cos=-0.043 zero_jac_params=1/9
+02:33:20 | INFO | [diffusion s0] step 3000/3000 trainDSM=0.4380 valDSM=0.4398 valTotal=0.4398
+02:33:20 | INFO | [pilot] lambda=0.003 crossP=0.9746 NRMSE=0.3056 valDSM=0.4398
+02:33:21 | INFO | [diffusion diag s0 step 100] |g_dsm|=2.538e-01 |g_j|=1.046e-03 cos=0.093 zero_jac_params=1/9
+02:33:21 | INFO | [diffusion s0] step 100/3000 trainDSM=0.5333 valDSM=0.4550 valTotal=0.4552
+02:33:22 | INFO | [diffusion diag s0 step 200] |g_dsm|=2.774e-01 |g_j|=5.679e-04 cos=0.056 zero_jac_params=1/9
+02:33:22 | INFO | [diffusion s0] step 200/3000 trainDSM=0.4461 valDSM=0.4521 valTotal=0.4522
+02:33:23 | INFO | [diffusion diag s0 step 300] |g_dsm|=3.108e-01 |g_j|=5.323e-04 cos=0.031 zero_jac_params=1/9
+02:33:23 | INFO | [diffusion s0] step 300/3000 trainDSM=0.4370 valDSM=0.4508 valTotal=0.4509
+02:33:24 | INFO | [diffusion diag s0 step 400] |g_dsm|=1.883e-01 |g_j|=6.420e-04 cos=0.055 zero_jac_params=1/9
+02:33:24 | INFO | [diffusion s0] step 400/3000 trainDSM=0.4372 valDSM=0.4500 valTotal=0.4501
+02:33:25 | INFO | [diffusion diag s0 step 500] |g_dsm|=1.512e-01 |g_j|=4.610e-04 cos=0.037 zero_jac_params=1/9
+02:33:25 | INFO | [diffusion s0] step 500/3000 trainDSM=0.4416 valDSM=0.4452 valTotal=0.4453
+02:33:26 | INFO | [diffusion diag s0 step 600] |g_dsm|=1.236e-01 |g_j|=3.254e-04 cos=-0.061 zero_jac_params=1/9
+02:33:26 | INFO | [diffusion s0] step 600/3000 trainDSM=0.4413 valDSM=0.4450 valTotal=0.4451
+02:33:26 | INFO | [diffusion diag s0 step 700] |g_dsm|=2.226e-01 |g_j|=4.163e-04 cos=0.095 zero_jac_params=1/9
+02:33:27 | INFO | [diffusion s0] step 700/3000 trainDSM=0.4362 valDSM=0.4452 valTotal=0.4452
+02:33:27 | INFO | [diffusion diag s0 step 800] |g_dsm|=2.624e-01 |g_j|=4.189e-04 cos=0.396 zero_jac_params=1/9
+02:33:28 | INFO | [diffusion s0] step 800/3000 trainDSM=0.4327 valDSM=0.4423 valTotal=0.4424
+02:33:28 | INFO | [diffusion diag s0 step 900] |g_dsm|=2.780e-01 |g_j|=2.701e-04 cos=0.086 zero_jac_params=1/9
+02:33:28 | INFO | [diffusion s0] step 900/3000 trainDSM=0.4319 valDSM=0.4419 valTotal=0.4419
+02:33:29 | INFO | [diffusion diag s0 step 1000] |g_dsm|=1.626e-01 |g_j|=1.687e-04 cos=0.315 zero_jac_params=1/9
+02:33:29 | INFO | [diffusion s0] step 1000/3000 trainDSM=0.4333 valDSM=0.4401 valTotal=0.4401
+02:33:30 | INFO | [diffusion diag s0 step 1100] |g_dsm|=1.953e-01 |g_j|=1.727e-04 cos=-0.162 zero_jac_params=1/9
+02:33:30 | INFO | [diffusion s0] step 1100/3000 trainDSM=0.4344 valDSM=0.4392 valTotal=0.4392
+02:33:31 | INFO | [diffusion diag s0 step 1200] |g_dsm|=1.433e-01 |g_j|=3.446e-04 cos=0.121 zero_jac_params=1/9
+02:33:31 | INFO | [diffusion s0] step 1200/3000 trainDSM=0.4419 valDSM=0.4403 valTotal=0.4403
+02:33:32 | INFO | [diffusion diag s0 step 1300] |g_dsm|=1.591e-01 |g_j|=2.512e-04 cos=0.433 zero_jac_params=1/9
+02:33:32 | INFO | [diffusion s0] step 1300/3000 trainDSM=0.4393 valDSM=0.4436 valTotal=0.4436
+02:33:33 | INFO | [diffusion diag s0 step 1400] |g_dsm|=2.072e-01 |g_j|=3.356e-04 cos=0.436 zero_jac_params=1/9
+02:33:33 | INFO | [diffusion s0] step 1400/3000 trainDSM=0.4336 valDSM=0.4424 valTotal=0.4425
+02:33:34 | INFO | [diffusion diag s0 step 1500] |g_dsm|=1.607e-01 |g_j|=2.132e-04 cos=0.378 zero_jac_params=1/9
+02:33:34 | INFO | [diffusion s0] step 1500/3000 trainDSM=0.4287 valDSM=0.4416 valTotal=0.4416
+02:33:36 | INFO | [diffusion diag s0 step 1600] |g_dsm|=2.763e-01 |g_j|=2.643e-04 cos=-0.009 zero_jac_params=1/9
+02:33:36 | INFO | [diffusion s0] step 1600/3000 trainDSM=0.4379 valDSM=0.4410 valTotal=0.4411
+02:33:37 | INFO | [diffusion diag s0 step 1700] |g_dsm|=1.741e-01 |g_j|=4.174e-04 cos=0.022 zero_jac_params=1/9
+02:33:37 | INFO | [diffusion s0] step 1700/3000 trainDSM=0.4456 valDSM=0.4401 valTotal=0.4401
+02:33:38 | INFO | [diffusion diag s0 step 1800] |g_dsm|=1.477e-01 |g_j|=2.989e-04 cos=-0.030 zero_jac_params=1/9
+02:33:38 | INFO | [diffusion s0] step 1800/3000 trainDSM=0.4337 valDSM=0.4403 valTotal=0.4403
+02:33:39 | INFO | [diffusion diag s0 step 1900] |g_dsm|=1.432e-01 |g_j|=1.645e-04 cos=0.086 zero_jac_params=1/9
+02:33:39 | INFO | [diffusion s0] step 1900/3000 trainDSM=0.4335 valDSM=0.4382 valTotal=0.4382
+02:33:40 | INFO | [diffusion diag s0 step 2000] |g_dsm|=2.115e-01 |g_j|=2.732e-04 cos=0.436 zero_jac_params=1/9
+02:33:40 | INFO | [diffusion s0] step 2000/3000 trainDSM=0.4320 valDSM=0.4416 valTotal=0.4417
+02:33:41 | INFO | [diffusion diag s0 step 2100] |g_dsm|=1.552e-01 |g_j|=3.519e-04 cos=0.157 zero_jac_params=1/9
+02:33:41 | INFO | [diffusion s0] step 2100/3000 trainDSM=0.4331 valDSM=0.4416 valTotal=0.4417
+02:33:42 | INFO | [diffusion diag s0 step 2200] |g_dsm|=1.862e-01 |g_j|=5.503e-04 cos=-0.444 zero_jac_params=1/9
+02:33:42 | INFO | [diffusion s0] step 2200/3000 trainDSM=0.4404 valDSM=0.4385 valTotal=0.4386
+02:33:43 | INFO | [diffusion diag s0 step 2300] |g_dsm|=2.331e-01 |g_j|=1.555e-04 cos=0.083 zero_jac_params=1/9
+02:33:43 | INFO | [diffusion s0] step 2300/3000 trainDSM=0.4337 valDSM=0.4391 valTotal=0.4391
+02:33:44 | INFO | [diffusion diag s0 step 2400] |g_dsm|=2.208e-01 |g_j|=1.355e-04 cos=0.262 zero_jac_params=1/9
+02:33:44 | INFO | [diffusion s0] step 2400/3000 trainDSM=0.4397 valDSM=0.4412 valTotal=0.4412
+02:33:45 | INFO | [diffusion diag s0 step 2500] |g_dsm|=1.342e-01 |g_j|=1.981e-04 cos=0.162 zero_jac_params=1/9
+02:33:45 | INFO | [diffusion s0] step 2500/3000 trainDSM=0.4387 valDSM=0.4407 valTotal=0.4407
+02:33:46 | INFO | [diffusion diag s0 step 2600] |g_dsm|=2.564e-01 |g_j|=3.702e-04 cos=0.726 zero_jac_params=1/9
+02:33:46 | INFO | [diffusion s0] step 2600/3000 trainDSM=0.4354 valDSM=0.4403 valTotal=0.4403
+02:33:47 | INFO | [diffusion diag s0 step 2700] |g_dsm|=1.116e-01 |g_j|=2.985e-04 cos=0.120 zero_jac_params=1/9
+02:33:47 | INFO | [diffusion s0] step 2700/3000 trainDSM=0.4321 valDSM=0.4407 valTotal=0.4408
+02:33:48 | INFO | [diffusion diag s0 step 2800] |g_dsm|=1.795e-01 |g_j|=2.770e-04 cos=0.462 zero_jac_params=1/9
+02:33:48 | INFO | [diffusion s0] step 2800/3000 trainDSM=0.4315 valDSM=0.4398 valTotal=0.4399
+02:33:49 | INFO | [diffusion diag s0 step 2900] |g_dsm|=2.929e-01 |g_j|=5.244e-04 cos=0.515 zero_jac_params=1/9
+02:33:49 | INFO | [diffusion s0] step 2900/3000 trainDSM=0.4368 valDSM=0.4390 valTotal=0.4390
+02:33:50 | INFO | [diffusion diag s0 step 3000] |g_dsm|=1.469e-01 |g_j|=3.478e-04 cos=0.040 zero_jac_params=1/9
+02:33:50 | INFO | [diffusion s0] step 3000/3000 trainDSM=0.4382 valDSM=0.4404 valTotal=0.4404
+02:33:51 | INFO | [pilot] lambda=0.01 crossP=0.9649 NRMSE=0.3718 valDSM=0.4404
+02:33:52 | INFO | [diffusion diag s0 step 100] |g_dsm|=3.477e-01 |g_j|=4.233e-03 cos=0.091 zero_jac_params=1/9
+02:33:52 | INFO | [diffusion s0] step 100/3000 trainDSM=0.5362 valDSM=0.4682 valTotal=0.4692
+02:33:53 | INFO | [diffusion diag s0 step 200] |g_dsm|=2.417e-01 |g_j|=1.782e-03 cos=0.013 zero_jac_params=1/9
+02:33:53 | INFO | [diffusion s0] step 200/3000 trainDSM=0.4507 valDSM=0.4506 valTotal=0.4511
+02:33:54 | INFO | [diffusion diag s0 step 300] |g_dsm|=3.124e-01 |g_j|=2.051e-03 cos=0.144 zero_jac_params=1/9
+02:33:54 | INFO | [diffusion s0] step 300/3000 trainDSM=0.4374 valDSM=0.4488 valTotal=0.4492
+02:33:55 | INFO | [diffusion diag s0 step 400] |g_dsm|=2.386e-01 |g_j|=2.276e-03 cos=0.088 zero_jac_params=1/9
+02:33:55 | INFO | [diffusion s0] step 400/3000 trainDSM=0.4380 valDSM=0.4485 valTotal=0.4488
+02:33:56 | INFO | [diffusion diag s0 step 500] |g_dsm|=1.603e-01 |g_j|=1.582e-03 cos=0.155 zero_jac_params=1/9
+02:33:56 | INFO | [diffusion s0] step 500/3000 trainDSM=0.4417 valDSM=0.4444 valTotal=0.4445
+02:33:57 | INFO | [diffusion diag s0 step 600] |g_dsm|=1.258e-01 |g_j|=9.737e-04 cos=-0.025 zero_jac_params=1/9
+02:33:57 | INFO | [diffusion s0] step 600/3000 trainDSM=0.4405 valDSM=0.4447 valTotal=0.4449
+02:33:58 | INFO | [diffusion diag s0 step 700] |g_dsm|=1.901e-01 |g_j|=1.395e-03 cos=0.135 zero_jac_params=1/9
+02:33:58 | INFO | [diffusion s0] step 700/3000 trainDSM=0.4356 valDSM=0.4433 valTotal=0.4435
+02:33:59 | INFO | [diffusion diag s0 step 800] |g_dsm|=2.636e-01 |g_j|=1.695e-03 cos=0.564 zero_jac_params=1/9
+02:33:59 | INFO | [diffusion s0] step 800/3000 trainDSM=0.4334 valDSM=0.4425 valTotal=0.4427
+02:34:00 | INFO | [diffusion diag s0 step 900] |g_dsm|=2.390e-01 |g_j|=7.584e-04 cos=0.016 zero_jac_params=1/9
+02:34:00 | INFO | [diffusion s0] step 900/3000 trainDSM=0.4318 valDSM=0.4415 valTotal=0.4416
+02:34:01 | INFO | [diffusion diag s0 step 1000] |g_dsm|=1.777e-01 |g_j|=4.830e-04 cos=0.468 zero_jac_params=1/9
+02:34:01 | INFO | [diffusion s0] step 1000/3000 trainDSM=0.4332 valDSM=0.4393 valTotal=0.4393
+02:34:02 | INFO | [diffusion diag s0 step 1100] |g_dsm|=1.728e-01 |g_j|=6.466e-04 cos=-0.201 zero_jac_params=1/9
+02:34:02 | INFO | [diffusion s0] step 1100/3000 trainDSM=0.4346 valDSM=0.4374 valTotal=0.4375
+02:34:03 | INFO | [diffusion diag s0 step 1200] |g_dsm|=1.426e-01 |g_j|=1.084e-03 cos=0.099 zero_jac_params=1/9
+02:34:03 | INFO | [diffusion s0] step 1200/3000 trainDSM=0.4417 valDSM=0.4389 valTotal=0.4389
+02:34:04 | INFO | [diffusion diag s0 step 1300] |g_dsm|=1.674e-01 |g_j|=9.284e-04 cos=0.491 zero_jac_params=1/9
+02:34:04 | INFO | [diffusion s0] step 1300/3000 trainDSM=0.4394 valDSM=0.4422 valTotal=0.4422
+02:34:05 | INFO | [diffusion diag s0 step 1400] |g_dsm|=2.195e-01 |g_j|=9.447e-04 cos=0.354 zero_jac_params=1/9
+02:34:05 | INFO | [diffusion s0] step 1400/3000 trainDSM=0.4338 valDSM=0.4429 valTotal=0.4430
+02:34:06 | INFO | [diffusion diag s0 step 1500] |g_dsm|=1.860e-01 |g_j|=6.479e-04 cos=0.277 zero_jac_params=1/9
+02:34:06 | INFO | [diffusion s0] step 1500/3000 trainDSM=0.4288 valDSM=0.4411 valTotal=0.4411
+02:34:07 | INFO | [diffusion diag s0 step 1600] |g_dsm|=2.519e-01 |g_j|=7.919e-04 cos=0.108 zero_jac_params=1/9
+02:34:08 | INFO | [diffusion s0] step 1600/3000 trainDSM=0.4376 valDSM=0.4391 valTotal=0.4392
+02:34:09 | INFO | [diffusion diag s0 step 1700] |g_dsm|=1.705e-01 |g_j|=1.474e-03 cos=0.152 zero_jac_params=1/9
+02:34:09 | INFO | [diffusion s0] step 1700/3000 trainDSM=0.4454 valDSM=0.4401 valTotal=0.4402
+02:34:10 | INFO | [diffusion diag s0 step 1800] |g_dsm|=1.355e-01 |g_j|=1.105e-03 cos=0.038 zero_jac_params=1/9
+02:34:10 | INFO | [diffusion s0] step 1800/3000 trainDSM=0.4341 valDSM=0.4395 valTotal=0.4396
+02:34:11 | INFO | [diffusion diag s0 step 1900] |g_dsm|=1.277e-01 |g_j|=6.280e-04 cos=0.285 zero_jac_params=1/9
+02:34:11 | INFO | [diffusion s0] step 1900/3000 trainDSM=0.4339 valDSM=0.4371 valTotal=0.4372
+02:34:12 | INFO | [diffusion diag s0 step 2000] |g_dsm|=2.081e-01 |g_j|=7.423e-04 cos=0.498 zero_jac_params=1/9
+02:34:12 | INFO | [diffusion s0] step 2000/3000 trainDSM=0.4319 valDSM=0.4405 valTotal=0.4405
+02:34:13 | INFO | [diffusion diag s0 step 2100] |g_dsm|=1.665e-01 |g_j|=1.217e-03 cos=0.244 zero_jac_params=1/9
+02:34:13 | INFO | [diffusion s0] step 2100/3000 trainDSM=0.4331 valDSM=0.4416 valTotal=0.4418
+02:34:14 | INFO | [diffusion diag s0 step 2200] |g_dsm|=1.837e-01 |g_j|=1.731e-03 cos=-0.443 zero_jac_params=1/9
+02:34:14 | INFO | [diffusion s0] step 2200/3000 trainDSM=0.4402 valDSM=0.4375 valTotal=0.4376
+02:34:15 | INFO | [diffusion diag s0 step 2300] |g_dsm|=2.023e-01 |g_j|=6.698e-04 cos=0.308 zero_jac_params=1/9
+02:34:15 | INFO | [diffusion s0] step 2300/3000 trainDSM=0.4338 valDSM=0.4369 valTotal=0.4370
+02:34:16 | INFO | [diffusion diag s0 step 2400] |g_dsm|=2.274e-01 |g_j|=4.486e-04 cos=0.622 zero_jac_params=1/9
+02:34:16 | INFO | [diffusion s0] step 2400/3000 trainDSM=0.4396 valDSM=0.4399 valTotal=0.4399
+02:34:17 | INFO | [diffusion diag s0 step 2500] |g_dsm|=1.539e-01 |g_j|=7.786e-04 cos=0.284 zero_jac_params=1/9
+02:34:17 | INFO | [diffusion s0] step 2500/3000 trainDSM=0.4385 valDSM=0.4396 valTotal=0.4397
+02:34:18 | INFO | [diffusion diag s0 step 2600] |g_dsm|=2.693e-01 |g_j|=1.189e-03 cos=0.719 zero_jac_params=1/9
+02:34:18 | INFO | [diffusion s0] step 2600/3000 trainDSM=0.4353 valDSM=0.4396 valTotal=0.4397
+02:34:19 | INFO | [diffusion diag s0 step 2700] |g_dsm|=1.037e-01 |g_j|=8.042e-04 cos=0.151 zero_jac_params=1/9
+02:34:19 | INFO | [diffusion s0] step 2700/3000 trainDSM=0.4321 valDSM=0.4409 valTotal=0.4410
+02:34:20 | INFO | [diffusion diag s0 step 2800] |g_dsm|=1.937e-01 |g_j|=1.139e-03 cos=0.530 zero_jac_params=1/9
+02:34:20 | INFO | [diffusion s0] step 2800/3000 trainDSM=0.4314 valDSM=0.4396 valTotal=0.4396
+02:34:21 | INFO | [diffusion diag s0 step 2900] |g_dsm|=3.219e-01 |g_j|=1.298e-03 cos=0.472 zero_jac_params=1/9
+02:34:21 | INFO | [diffusion s0] step 2900/3000 trainDSM=0.4367 valDSM=0.4380 valTotal=0.4381
+02:34:22 | INFO | [diffusion diag s0 step 3000] |g_dsm|=1.382e-01 |g_j|=9.197e-04 cos=0.078 zero_jac_params=1/9
+02:34:22 | INFO | [diffusion s0] step 3000/3000 trainDSM=0.4382 valDSM=0.4403 valTotal=0.4404
+02:34:22 | INFO | [pilot] lambda=0.03 crossP=0.9755 NRMSE=0.2904 valDSM=0.4403
+02:34:23 | INFO | [diffusion diag s0 step 100] |g_dsm|=3.932e-01 |g_j|=9.467e-03 cos=0.117 zero_jac_params=1/9
+02:34:23 | INFO | [diffusion s0] step 100/3000 trainDSM=0.5345 valDSM=0.4616 valTotal=0.4640
+02:34:24 | INFO | [diffusion diag s0 step 200] |g_dsm|=2.676e-01 |g_j|=4.855e-03 cos=0.058 zero_jac_params=1/9
+02:34:24 | INFO | [diffusion s0] step 200/3000 trainDSM=0.4474 valDSM=0.4507 valTotal=0.4519
+02:34:25 | INFO | [diffusion diag s0 step 300] |g_dsm|=3.517e-01 |g_j|=5.743e-03 cos=0.114 zero_jac_params=1/9
+02:34:26 | INFO | [diffusion s0] step 300/3000 trainDSM=0.4360 valDSM=0.4476 valTotal=0.4483
+02:34:26 | INFO | [diffusion diag s0 step 400] |g_dsm|=2.219e-01 |g_j|=5.369e-03 cos=0.057 zero_jac_params=1/9
+02:34:27 | INFO | [diffusion s0] step 400/3000 trainDSM=0.4365 valDSM=0.4461 valTotal=0.4468
+02:34:28 | INFO | [diffusion diag s0 step 500] |g_dsm|=1.912e-01 |g_j|=4.216e-03 cos=0.132 zero_jac_params=1/9
+02:34:28 | INFO | [diffusion s0] step 500/3000 trainDSM=0.4407 valDSM=0.4442 valTotal=0.4446
+02:34:29 | INFO | [diffusion diag s0 step 600] |g_dsm|=1.219e-01 |g_j|=3.046e-03 cos=-0.089 zero_jac_params=1/9
+02:34:29 | INFO | [diffusion s0] step 600/3000 trainDSM=0.4396 valDSM=0.4413 valTotal=0.4417
+02:34:30 | INFO | [diffusion diag s0 step 700] |g_dsm|=2.047e-01 |g_j|=4.317e-03 cos=0.135 zero_jac_params=1/9
+02:34:30 | INFO | [diffusion s0] step 700/3000 trainDSM=0.4346 valDSM=0.4430 valTotal=0.4433
+02:34:31 | INFO | [diffusion diag s0 step 800] |g_dsm|=2.613e-01 |g_j|=3.550e-03 cos=0.473 zero_jac_params=1/9
+02:34:31 | INFO | [diffusion s0] step 800/3000 trainDSM=0.4325 valDSM=0.4402 valTotal=0.4406
+02:34:32 | INFO | [diffusion diag s0 step 900] |g_dsm|=2.434e-01 |g_j|=2.401e-03 cos=-0.102 zero_jac_params=1/9
+02:34:32 | INFO | [diffusion s0] step 900/3000 trainDSM=0.4314 valDSM=0.4402 valTotal=0.4405
+02:34:33 | INFO | [diffusion diag s0 step 1000] |g_dsm|=1.570e-01 |g_j|=1.797e-03 cos=0.540 zero_jac_params=1/9
+02:34:33 | INFO | [diffusion s0] step 1000/3000 trainDSM=0.4330 valDSM=0.4398 valTotal=0.4400
+02:34:34 | INFO | [diffusion diag s0 step 1100] |g_dsm|=1.704e-01 |g_j|=1.642e-03 cos=-0.163 zero_jac_params=1/9
+02:34:34 | INFO | [diffusion s0] step 1100/3000 trainDSM=0.4342 valDSM=0.4385 valTotal=0.4387
+02:34:35 | INFO | [diffusion diag s0 step 1200] |g_dsm|=1.238e-01 |g_j|=3.379e-03 cos=0.028 zero_jac_params=1/9
+02:34:35 | INFO | [diffusion s0] step 1200/3000 trainDSM=0.4417 valDSM=0.4389 valTotal=0.4391
+02:34:36 | INFO | [diffusion diag s0 step 1300] |g_dsm|=1.761e-01 |g_j|=2.378e-03 cos=0.389 zero_jac_params=1/9
+02:34:36 | INFO | [diffusion s0] step 1300/3000 trainDSM=0.4391 valDSM=0.4420 valTotal=0.4422
+02:34:37 | INFO | [diffusion diag s0 step 1400] |g_dsm|=1.909e-01 |g_j|=2.470e-03 cos=0.311 zero_jac_params=1/9
+02:34:37 | INFO | [diffusion s0] step 1400/3000 trainDSM=0.4334 valDSM=0.4425 valTotal=0.4427
+02:34:38 | INFO | [diffusion diag s0 step 1500] |g_dsm|=1.858e-01 |g_j|=1.931e-03 cos=0.240 zero_jac_params=1/9
+02:34:38 | INFO | [diffusion s0] step 1500/3000 trainDSM=0.4285 valDSM=0.4427 valTotal=0.4429
+02:34:39 | INFO | [diffusion diag s0 step 1600] |g_dsm|=2.764e-01 |g_j|=2.092e-03 cos=0.015 zero_jac_params=1/9
+02:34:39 | INFO | [diffusion s0] step 1600/3000 trainDSM=0.4374 valDSM=0.4404 valTotal=0.4406
+02:34:40 | INFO | [diffusion diag s0 step 1700] |g_dsm|=1.578e-01 |g_j|=3.149e-03 cos=-0.020 zero_jac_params=1/9
+02:34:40 | INFO | [diffusion s0] step 1700/3000 trainDSM=0.4451 valDSM=0.4396 valTotal=0.4398
+02:34:41 | INFO | [diffusion diag s0 step 1800] |g_dsm|=1.403e-01 |g_j|=3.139e-03 cos=-0.001 zero_jac_params=1/9
+02:34:41 | INFO | [diffusion s0] step 1800/3000 trainDSM=0.4340 valDSM=0.4395 valTotal=0.4397
+02:34:41 | INFO | [diffusion diag s0 step 1900] |g_dsm|=1.290e-01 |g_j|=2.201e-03 cos=0.436 zero_jac_params=1/9
+02:34:42 | INFO | [diffusion s0] step 1900/3000 trainDSM=0.4334 valDSM=0.4372 valTotal=0.4373
+02:34:42 | INFO | [diffusion diag s0 step 2000] |g_dsm|=1.983e-01 |g_j|=2.623e-03 cos=0.555 zero_jac_params=1/9
+02:34:43 | INFO | [diffusion s0] step 2000/3000 trainDSM=0.4316 valDSM=0.4404 valTotal=0.4405
+02:34:43 | INFO | [diffusion diag s0 step 2100] |g_dsm|=1.749e-01 |g_j|=2.845e-03 cos=0.148 zero_jac_params=1/9
+02:34:44 | INFO | [diffusion s0] step 2100/3000 trainDSM=0.4329 valDSM=0.4410 valTotal=0.4413
+02:34:44 | INFO | [diffusion diag s0 step 2200] |g_dsm|=1.889e-01 |g_j|=4.685e-03 cos=-0.422 zero_jac_params=1/9
+02:34:45 | INFO | [diffusion s0] step 2200/3000 trainDSM=0.4403 valDSM=0.4373 valTotal=0.4376
+02:34:45 | INFO | [diffusion diag s0 step 2300] |g_dsm|=2.513e-01 |g_j|=1.470e-03 cos=-0.110 zero_jac_params=1/9
+02:34:45 | INFO | [diffusion s0] step 2300/3000 trainDSM=0.4337 valDSM=0.4383 valTotal=0.4384
+02:34:46 | INFO | [diffusion diag s0 step 2400] |g_dsm|=2.268e-01 |g_j|=1.008e-03 cos=0.331 zero_jac_params=1/9
+02:34:46 | INFO | [diffusion s0] step 2400/3000 trainDSM=0.4394 valDSM=0.4403 valTotal=0.4405
+02:34:47 | INFO | [diffusion diag s0 step 2500] |g_dsm|=1.404e-01 |g_j|=2.052e-03 cos=0.333 zero_jac_params=1/9
+02:34:47 | INFO | [diffusion s0] step 2500/3000 trainDSM=0.4385 valDSM=0.4386 valTotal=0.4388
+02:34:48 | INFO | [diffusion diag s0 step 2600] |g_dsm|=2.679e-01 |g_j|=3.592e-03 cos=0.756 zero_jac_params=1/9
+02:34:49 | INFO | [diffusion s0] step 2600/3000 trainDSM=0.4350 valDSM=0.4388 valTotal=0.4390
+02:34:49 | INFO | [diffusion diag s0 step 2700] |g_dsm|=1.288e-01 |g_j|=2.570e-03 cos=0.255 zero_jac_params=1/9
+02:34:50 | INFO | [diffusion s0] step 2700/3000 trainDSM=0.4318 valDSM=0.4403 valTotal=0.4405
+02:34:50 | INFO | [diffusion diag s0 step 2800] |g_dsm|=1.992e-01 |g_j|=2.669e-03 cos=0.555 zero_jac_params=1/9
+02:34:51 | INFO | [diffusion s0] step 2800/3000 trainDSM=0.4310 valDSM=0.4389 valTotal=0.4391
+02:34:51 | INFO | [diffusion diag s0 step 2900] |g_dsm|=2.873e-01 |g_j|=3.764e-03 cos=0.482 zero_jac_params=1/9
+02:34:51 | INFO | [diffusion s0] step 2900/3000 trainDSM=0.4365 valDSM=0.4386 valTotal=0.4389
+02:34:52 | INFO | [diffusion diag s0 step 3000] |g_dsm|=1.346e-01 |g_j|=1.991e-03 cos=0.016 zero_jac_params=1/9
+02:34:52 | INFO | [diffusion s0] step 3000/3000 trainDSM=0.4378 valDSM=0.4400 valTotal=0.4402
+02:34:53 | INFO | [pilot] lambda=0.1 crossP=0.9656 NRMSE=0.3437 valDSM=0.4400
+02:34:53 | INFO | [pilot] chosen lambda_J = 0.03 (valid=[0.001, 0.003, 0.01, 0.03, 0.1])

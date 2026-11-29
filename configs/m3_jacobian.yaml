@@ -10,7 +10,7 @@ data:
 diffusion:
   jacobian:
     target: none          # 每个实验臂运行时覆盖 (none | oracle | teacher)
-    lambda_j: 0.0         # PLACEHOLDER ONLY: pilot 完成前不得填值（PROTOCOL §4）
+    lambda_j: 0.03        # FROZEN by Val-only pilot (reports/results/m3/lambda_pilot.json, commit 3d4c49c)
     weight_mode: identity
     sigma_weight: one
     diag_every: 100
