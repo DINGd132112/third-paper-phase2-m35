@@ -144,3 +144,26 @@ def test_gl_weights_normalised() -> None:
     a = 2.5
     log_w = torch.log(wi) + (a - 1.0) * torch.log(xi) - torch.lgamma(torch.tensor(a, dtype=torch.float64))
     assert abs(float(torch.exp(log_w).sum()) - 1.0) < 1e-5
+
+
+def test_student_t_density_accuracy_documented_ranges() -> None:
+    """Documented accuracy range of the 128-node Gauss-Laguerre implementation.
+
+    Reference: independent Gaussian scale-mixture quadrature (``_density_ref``).
+    Over all noise levels and a range of conditional scales, the relative density
+    error must stay below 1e-4 in the bulk (density >= 1e-6).  Extreme tails
+    (density below 1e-10) are documented as degraded in docs/MATH.md §3.3.
+    """
+    nu = 5.0
+    for level in (0, 5, 10, 15, 19):
+        theta = (level + 1) * np.pi / 42.0
+        alpha, sigma = float(np.cos(theta)), float(np.sin(theta))
+        for scale in (0.4, 0.8, 1.3):
+            params = {"loc": torch.tensor([0.2]), "scale": torch.tensor([scale]), "nu": nu}
+            for tval in (0.0, 2.0, 4.0, 5.5):
+                u = alpha * 0.2 + alpha * scale * tval
+                got = float(torch.exp(noised_log_prob("student_t", params, torch.tensor([u]), alpha, sigma)))
+                ref = _density_ref("student_t", params, u, alpha, sigma, i=0)
+                assert ref > 0.0
+                if ref >= 1e-6:
+                    assert abs(got / ref - 1.0) < 1e-4, (level, scale, tval, got, ref)

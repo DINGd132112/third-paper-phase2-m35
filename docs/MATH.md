@@ -41,8 +41,9 @@ $$
 由 $\tilde y=(y-\mu_i)/\varsigma^{\text{std}}_i$、$\tilde c_k=(c_k-\mu_k)/\varsigma^{\text{std}}_k$：
 
 - Gaussian：$\tilde y\mid\tilde c\sim\mathcal N\!\left(\frac{m_G(\mu+\varsigma^{\text{std}}\odot\tilde c)-\mu_i}{\varsigma^{\text{std}}_i},\ \left(\frac{\varsigma}{\varsigma^{\text{std}}_i}\right)^2\right)$。
-- Mixture：分量均值/方差做同一仿射变换（$\pi$ 不变）：$\tilde\mu_{k}=\frac{m_0+\mu_k-\mu_i}{\varsigma^{\text{std}}_i}$，
-  $\tilde v_k=\frac{v}{\varsigma^{\text{std},2}_i}$。
+- Mixture：分量均值/方差做同一仿射变换（$\pi$ 不变）：
+  $\tilde\mu_{k}=\frac{m_0+\varsigma_k\mu_k-\mu_i}{\varsigma^{\text{std}}_i}$，
+  $\tilde v_k=\frac{\varsigma_k^2 v_k}{\varsigma^{\text{std},2}_i}$（$v_k$ 为矩匹配后的分量方差）。
 - Student-t：$\tilde m=\frac{m_0-\mu_i}{\varsigma^{\text{std}}_i}$，$\tilde\varsigma=\frac{\varsigma}{\varsigma^{\text{std}}_i}$，
   $\tilde y\mid\tilde c=\tilde m+\tilde\varsigma e^{a\tanh w}T_\nu$。
 
@@ -97,10 +98,16 @@ s=\sum_i\tilde\omega_i\left(-\frac{u-\alpha loc}{V_i}\right),\quad
 \tilde\omega_i=\mathrm{softmax}_i\left(\log W_i+\log\mathcal N(u;\alpha loc,V_i)\right).
 $$
 实现用 `logsumexp` 防下溢；$\log W_i=\log w_i+(a-1)\log x_i-\mathrm{lgamma}(a)$，
-$\sum_i W_i\approx1$（128 节点时相对误差 $<10^{-6}$）。
-**数值验证**（M0 测试）：与 `scipy.integrate.quad` 直接对 $t$ 卷积的参考值比较，
-在 $\alpha\in[0.075,0.997]$、$\sigma\in[0.075,0.997]$、$u$ 取真实混合分布的宽网格上
-相对误差 $<10^{-4}$（密度）与绝对误差 $<10^{-3}$（Score）。
+$\sum_i W_i=1-3.4\times10^{-7}$（128 节点，实测；相对密度误差 $<10^{-6}$ 量级）。
+**数值验证（M0 实测，见 `tests/test_conditionals.py` 与 `reports/M0_report.md`）**：
+- 与独立参考（直接对 $t$ 或 $\Gamma$-scale-mixture 的 `scipy.integrate.quad`）比较：
+  在全部 20 个噪声尺度、条件尺度 $0.4$–$1.3$、密度 $\ge10^{-6}$ 的区域，
+  密度相对误差 $\le10^{-4}$（实测典型 $\le2\times10^{-6}$），Score 绝对误差 $\le10^{-6}$ 量级；
+- **尾部限制**：在极端尾部（密度 $\lesssim10^{-10}$，例如 $|u-\alpha loc|\gtrsim8\alpha\varsigma$），
+  有限节点 Gauss–Laguerre 的相对误差会增大（可到 $10^{-2}$ 量级）；
+  M0 报告记录逐族实测的 `student_t_tail_max_rel_err`（诊断项，不是 gate）。
+  对 M1–M3 的影响：这些尾部样本在训练/评价中的权重可忽略（Score 本身量级大，误差相对小）；
+- numpy `laggauss` 在节点数 $\ge256$ 时数值失效，故本实现固定 128 节点。
 
 ## 4. Score Jacobian 与链式法则
 
@@ -117,8 +124,9 @@ $$
 \tilde s=\varsigma^{\text{std}}_i\,s^{\text{raw}},\qquad
 \tilde J_j=\varsigma^{\text{std}}_i\,\varsigma^{\text{std}}_j\,J^{\text{raw}}_j .
 $$
-实现上不做双向变换，而是直接在标准化空间构造条件分布参数（§2.2），因此上式自动满足；
-单元测试用原始空间有限差分交叉验证标准化空间的 $J$（见 `tests/test_oracle.py`）。
+实现上不做双向变换，而是在标准化空间**直接构造**条件分布参数（§2.2），因此上式自动满足；
+单元测试用标准化空间的最大似然参数手工核对（`tests/test_oracle.py::test_gaussian_params_std_matches_manual`）
+与有限差分验证（`test_noised_score_jacobian_matches_finite_difference`）。
 
 ### 4.3 可比较性（任务书核心约束）
 

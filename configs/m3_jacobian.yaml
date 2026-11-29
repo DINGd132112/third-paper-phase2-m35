@@ -9,14 +9,15 @@ data:
 
 diffusion:
   jacobian:
-    target: none          # 每个实验臂运行时覆盖
-    lambda_j: 0.03        # pilot 冻结后写回（见 m3.lambda_pilot）
+    target: none          # 每个实验臂运行时覆盖 (none | oracle | teacher)
+    lambda_j: 0.0         # PLACEHOLDER ONLY: pilot 完成前不得填值（PROTOCOL §4）
     weight_mode: identity
     sigma_weight: one
     diag_every: 100
 
 m3:
-  # §4 预注册：lambda_J 仅用 Val 上的 pilot 冻结；Test 不参与。
+  # §4 预注册：lambda_J 仅用 Val 上的 pilot 冻结；Test 不参与。pilot 结果写入
+  # reports/results/m3/lambda_pilot.json，冻结后把 lambda_j 写回本文件并 commit。
   lambda_pilot:
     family: gaussian
     seed: 0
@@ -27,5 +28,27 @@ m3:
     B: {jacobian_target: oracle, name: oracle_ja_diffusion}
     C: {jacobian_target: teacher, name: nonoracle_ja_diffusion}
     D: {jacobian_target: teacher, name: jacobian_mdn}
+  # §6 预注册判定阈值（Test 首次读取前冻结）
+  criteria:
+    q1:
+      cross_pearson_min: 0.80
+      cross_nrmse_max: 0.60
+      partial_pearson_min: 0.50
+    q2:
+      cross_pearson_min: 0.95
+      cross_nrmse_max: 0.25
+      energy_min: 0.80
+      energy_max: 1.25
+      improve_fraction_min: 0.90
+      partial_pearson_min: 0.85
+    q3:
+      cross_pearson_min: 0.90
+      cross_nrmse_max: 0.40
+      gain_fraction_min: 0.90
+      teacher_pearson_min: 0.90
+      partial_pearson_min: 0.80
+      partial_gain_fraction_min: 0.50
   eval_split: test        # 只在最终评价使用一次
+  allow_test: true
   n_eval: 2048
+  aggregation: {seeds: 5, family_macro: true}

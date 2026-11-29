@@ -46,8 +46,8 @@ def resolve_dtype(name: str) -> torch.dtype:
     return mapping[name]
 
 
-def git_state(repo_root: PathLike) -> Dict[str, str]:
-    """Return commit / dirty / branch information; never raises."""
+def git_state(repo_root: PathLike, max_dirty_paths: int = 40) -> Dict[str, Any]:
+    """Return commit / dirty / branch / dirty paths; never raises."""
     def _run(args: list[str]) -> str:
         try:
             return subprocess.check_output(
@@ -56,10 +56,13 @@ def git_state(repo_root: PathLike) -> Dict[str, str]:
         except Exception:
             return ""
 
+    dirty_output = _run(["status", "--porcelain"])
+    dirty_paths = [line.strip() for line in dirty_output.splitlines() if line.strip()][:max_dirty_paths]
     return {
         "commit": _run(["rev-parse", "HEAD"]),
         "branch": _run(["rev-parse", "--abbrev-ref", "HEAD"]),
-        "dirty": "yes" if _run(["status", "--porcelain"]) else "no",
+        "dirty": "yes" if dirty_output else "no",
+        "dirty_paths": dirty_paths,
     }
 
 
@@ -140,7 +143,11 @@ class RunContext:
         run_id = make_run_id(cfg, seed, tag)
         run_dir = Path(artifacts_dir) / "runs" / run_id
         run_dir.mkdir(parents=True, exist_ok=True)
-        repo = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[4]
+        if repo_root is not None:
+            repo = Path(repo_root)
+        else:
+            # file: <repo>/phase2/src/sadiff/reproducibility.py -> parents[3] == <repo>
+            repo = Path(__file__).resolve().parents[3]
         ctx = cls(cfg=cfg, seed=int(seed), run_dir=run_dir, repo_root=repo, tag=tag)
         ctx._write_manifest()
         return ctx

@@ -81,9 +81,11 @@ diffusion:
 
 eval:
   n_samples: 2048
+  n_probe: 512
   batch_size: 512
   seed: 777
   report_levels: [2, 9, 16]
+  informative_rms_threshold: 1.0e-3
   bands:
     low: [0, 7]
     mid: [7, 14]

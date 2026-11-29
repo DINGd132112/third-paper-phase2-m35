@@ -85,9 +85,22 @@ def test_sample_batch_alignment(split_data) -> None:
 
 def test_sample_conditions_fixed_target(split_data) -> None:
     device, dtype = torch.device("cpu"), torch.float32
-    cond, values = split_data.sample_conditions("test", 3, 32, np.random.default_rng(0), device, dtype)
+    cond, values = split_data.sample_conditions("val", 3, 32, np.random.default_rng(0), device, dtype)
     assert cond.shape == (32, 5) and values.shape == (32,)
     assert cond.dtype == dtype
+
+
+def test_test_split_guard(split_data) -> None:
+    """Test split must be refused unless explicitly allowed (protocol §5)."""
+    device, dtype = torch.device("cpu"), torch.float32
+    with pytest.raises(PermissionError):
+        split_data.sample_batch("test", 8, np.random.default_rng(0), device, dtype)
+    with pytest.raises(PermissionError):
+        split_data.sample_conditions("test", 0, 8, np.random.default_rng(0), device, dtype)
+    cond, values, target = split_data.sample_batch(
+        "test", 8, np.random.default_rng(0), device, dtype, allow_test=True
+    )
+    assert cond.shape == (8, 5) and values.shape == (8,) and target.shape == (8,)
 
 
 def test_standardizer_floor() -> None:

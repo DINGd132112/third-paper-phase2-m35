@@ -43,13 +43,27 @@ class Standardizer:
 
 @dataclass
 class SplitData:
-    """Container with raw and standardised trajectories for the four splits."""
+    """Container with raw and standardised trajectories for the four splits.
+
+    All samplers **refuse the Test split by default** (``allow_test=False``); only the
+    final M3 evaluation may explicitly pass ``allow_test=True`` (protocol §5).
+    """
 
     raw: Dict[str, np.ndarray]
     std: Dict[str, np.ndarray]
     standardizer: Standardizer
     seeds: Dict[str, int]
     n_nodes: int
+
+    @staticmethod
+    def _check_split_allowed(split: str, allow_test: bool) -> None:
+        if split not in SPLIT_NAMES:
+            raise ValueError(f"unknown split: {split!r}")
+        if split == "test" and not allow_test:
+            raise PermissionError(
+                "refusing to sample the Test split: pass allow_test=True only for the "
+                "final M3 evaluation (protocol §5)"
+            )
 
     def sample_batch(
         self,
@@ -58,8 +72,10 @@ class SplitData:
         rng: np.random.Generator,
         device: torch.device,
         dtype: torch.dtype,
+        allow_test: bool = False,
     ) -> Tuple[Tensor, Tensor, Tensor]:
         """Draw ``n`` random (condition, target, node) samples from one split."""
+        self._check_split_allowed(split, allow_test)
         x = self.std[split]
         t = rng.integers(1, x.shape[0], size=int(n))
         target = rng.integers(0, self.n_nodes, size=int(n))
@@ -79,8 +95,10 @@ class SplitData:
         rng: np.random.Generator,
         device: torch.device,
         dtype: torch.dtype,
+        allow_test: bool = False,
     ) -> Tuple[Tensor, Tensor]:
         """Draw ``n`` (condition, target value) pairs for a fixed target node."""
+        self._check_split_allowed(split, allow_test)
         x = self.std[split]
         t = rng.integers(1, x.shape[0], size=int(n))
         cond = x[t - 1]

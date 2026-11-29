@@ -1,11 +1,21 @@
 # Phase II 冻结协议：Sensitivity-Aware Conditional Diffusion（M0–M3）
 
-> 状态：**冻结（v1.0）**。本文件是本阶段唯一实验协议来源。
+> 状态：**冻结（v1.2，2026-11-30 M0 独立评审后修订）**。本文件是本阶段唯一实验协议来源。
 > 任何参数、定义或评价口径的改动都必须：(1) 修改本文件并升版本；(2) 在 `reports/` 留下 amendment 记录；
 > (3) 重新生成受影响的结果。禁止静默修改。
 >
 > 依据：项目任务书（M0–M3 范围、数学约束、A/B/C/D 实验臂、Non-Oracle 限制）。
 > 数学推导见 `docs/MATH.md`。
+>
+> **v1.2 变更记录（M0 评审闭环）**：
+> 1. DGP 依赖机制 v1.1：三种族共享真值图，但分别为条件均值 / 高阶矩 / 条件尺度依赖。
+> 2. §2 依赖统计量改为 $\mathbb E[J^2]$（v1.0 误写为 $(\mathbb E J)^2$）。
+> 3. §6 冻结 headline 聚合口径（informative 尺度 / active target / per-level 宏平均 / seed 统计）、
+>    Q1–Q3 阈值外置到 `configs/m3_jacobian.yaml::m3.criteria`、AUROC 降为次要观察指标、
+>    informative mask 的 RNG/样本量/阈值冻结。
+> 4. §4 λ_J 在 pilot 前不写具体值（配置中为 0.0 占位）。
+> 5. §5 明确 split 采样器默认拒绝 Test（`allow_test=True` 仅 M3 最终评价使用）。
+> 6. 测试范围与 MATH 的声明对齐（新增 schedule/loss/metrics/guard 单测）。
 
 ## 0. 范围
 
@@ -119,8 +129,10 @@ $$
   $$
   J_\theta(y;\sigma,c)=\frac{\partial s_\theta(y;\sigma,c)}{\partial c}\in\mathbb R^{N}.
   $$
-- 依赖统计量：$\displaystyle D_{j\to i}=\mathbb E_{y,\sigma\in\mathcal K_{\text{info}}}\left[J_\theta(y;\sigma,c)_{j}\right]^2$
-  （对样本与 informative 噪声尺度取均值；$j$ 为条件维度，即源节点；$\mathcal K_{\text{info}}$ 见 §6）。
+- 依赖统计量：$\displaystyle D_{j\to i}=\frac{1}{|\mathcal K_{\text{info}}|}\sum_{k\in\mathcal K_{\text{info}}}
+  \frac1{|\mathcal S|}\sum_{s\in\mathcal S}\left(J_\theta(y_s;\sigma_k,c_s)^{(i)}_{j}\right)^2$
+  （对样本与 informative 噪声尺度的 $J^2$ 取均值；$j$ 为条件维度，即源节点；
+  $\mathcal K_{\text{info}}$ 见 §6；**注意是 $J^2$ 的均值，不是均值的平方**）。
 
 ## 3. 模型
 
@@ -175,6 +187,8 @@ $$
   DGP=gaussian，seed=0）选择：使 Val 上"cross-Jacobian 归一化 RMSE（对 Oracle）"最小的值，
   同时要求 Val DSM 相对 $\lambda_J=0$ 的退化不超过 5%。选定后写入 `configs/m3_jacobian.yaml`
   并在报告中记录；**Test 不参与该选择**。pilot 只用于冻结超参，不作为最终结果。
+  pilot 之前配置文件中的 $\lambda_J$ 以 `0.0` 占位，禁止预填任何候选值。
+  冻结后的值同时写入 `reports/results/m3/lambda_pilot.json`（含候选表、Val 指标与选择依据）。
 - **D 臂细节**：MDN 结构同 §3.1；训练目标 = NLL $+\lambda_J L_J$；$J$-target 为冻结 Teacher 的
   $J_{T,\sigma}$。D 臂从随机初始化训练（不继承 Teacher 权重）。
 
@@ -187,60 +201,82 @@ $$
 | M0/M1/M2 报告指标 | Val（+ Train 诊断） | Test |
 | M3 最终评价 | Test（一次性） | 用 Test 回改任何选择 |
 
-- 每次运行记录：完整解析配置（YAML 快照）、配置 SHA-256、Git commit（含 dirty 标记）、实验 seed、
-  随机数状态约定、checkpoint、JSONL 训练日志、Val 指标。checkpoint 内含 config hash 与 git commit。
+- 每次运行记录：完整解析配置（YAML 快照）、配置 SHA-256、Git commit（含 dirty 标记与 dirty 路径列表）、
+  实验 seed、随机数状态约定、checkpoint、JSONL 训练日志、Val 指标。checkpoint 内含 config hash 与 git commit。
 - 所有实验可通过命令行复现（见 README）。
+- **Test 守卫**：`SplitData.sample_batch/sample_conditions` 默认拒绝 Test 划分（抛 `PermissionError`）；
+  只有 M3 最终评价显式传 `allow_test=True`。M0/M1/M2 的任何代码路径都不可能静默读取 Test。
 
-## 6. 评价指标（M3 最终，Test）
+## 6. 评价指标与聚合口径（M3 最终，Test）
 
-对每个模型与每个 DGP 族，在 Test 上按**固定抽样**（每目标节点 $n_{\text{eval}}=2048$ 个时间点，
-固定 RNG seed）评价全部 20 个噪声尺度：
+### 6.1 固定抽样
 
-> **无信息尺度排除（预注册）**：噪声尺度是 VP 过程的一部分，$\alpha(\sigma)\to0$ 时条件敏感性
-> 在理论上按 $\alpha$ 的幂次衰减。在 **Val** 上用 Oracle 计算每个尺度的 cross-RMS
-> $$
-> \mathrm{RMS}_k=\sqrt{\mathbb E_{\text{样本},i}\sum_{j\ne i}\left[J^\ast_{j}\right]^2},
-> $$
-> 若 $\mathrm{RMS}_k<10^{-3}$，定义该尺度为"无信息尺度"，不纳入 headline 聚合（仍逐尺度报告）。
-> 该 mask **只由 Oracle 与 Val 决定**，在任何模型 Test 结果产生之前固定；排除的尺度列表写入 M3 报告。
+对每个模型与每个 DGP 族，在 Test 上按**固定抽样**（每目标节点 $n_{\text{eval}}=2048$ 个时间点）评价：
+- 条件采样：`rng = default_rng(eval.seed + 101*target)`，$c=x_{t-1}$，$y=x_t$（Test 轨迹）；
+- 噪声采样：`torch.Generator.manual_seed(eval.seed + 100003*level + 7*target + 1)`，$\varepsilon\sim\mathcal N(0,1)$；
+- $u=\alpha_k y+\sigma_k\varepsilon$。
+因此同一 (目标节点 $i$, 条件 $c$, 噪声尺度 $\sigma_k$, 前向噪声 $\varepsilon$, $u$) 被所有模型/Oracle 共享，
+满足任务书"相同目标、相同条件、相同噪声尺度、相同 Score 参数化"的可比较性约束。
+`eval.seed=777`、`eval.n_samples=2048` 冻结在 `configs/base.yaml`。
 
-1. **cross-Jacobian Pearson**：对每个目标节点 $i$ 与尺度 $k$，取样本×源维度（$j\ne i$）展平后的
-   Pearson 相关；再对目标节点取平均。同时报告按噪声带（低 $k\in[0,7)$、中 $k\in[7,14)$、
-   高 $k\in[14,20)$）的平均。
-2. **normalized RMSE（cross）**：$\ \mathrm{NRMSE}=\|J_\theta-J^\ast\|_F/\|J^\ast\|_F$（$j\ne i$，逐目标/尺度），
-   再对目标平均。
-3. **energy ratio（cross）**：$\ \mathbb E[J_\theta^2]/\mathbb E[J^{\ast 2}]$（同上聚合）。
-4. **依赖矩阵与检测**：$D_{j,i}=\mathbb E_{\text{样本},\sigma}[J_\theta^2]$，$j\ne i$；
-   以 $A^\ast$ 为标签计算 AUROC / AUPRC（20 个跨节点对，4 条真边）。
-5. **Score 精度（M2 辅助）**：$\mathrm{RMSE}(s_\theta,s^\ast)$ 与 Pearson，逐尺度。
-6. **Teacher 质量（M1）**：Val 上 NLL（对 Oracle 的 NLL 差）、加噪 Score RMSE、$J$ 的 Pearson/NRMSE。
+### 6.2 informative 噪声尺度（预注册）
 
-所有指标在 5 个 seed 上报告 mean ± std（样本标准差）；同时逐 DGP 族与总体平均。
-**预注册判定规则**（在 M3 首次读取 Test 之前冻结；headline 指标只在 informative 尺度上聚合）：
+$\alpha(\sigma)\to0$ 时条件敏感性按 $\alpha$ 的幂次衰减。在 **Val** 上用 Oracle 计算每个尺度的 cross-RMS
+$$
+\mathrm{RMS}_k=\sqrt{\mathbb E_{\text{样本},i}\sum_{j\ne i}\left[J^\ast_{j}\right]^2},
+$$
+若 $\mathrm{RMS}_k<10^{-3}$（`eval.informative_rms_threshold`）定义该尺度为"无信息尺度"，不纳入 headline 聚合
+（仍逐尺度报告）。mask 计算冻结参数：**Val 划分、Oracle、`eval.n_probe=512`、`eval.seed=777`**；
+按 DGP 族分别计算（M0 实测：gaussian 20 个、mixture 0–14、student_t 0–18）。
+mask **只由 Oracle + Val 决定**，在任何模型 Test 结果产生之前固定；M0 报告保存逐族 mask，
+M3 用相同代码与配置重新计算（确定性，结果一致）。
+
+### 6.3 指标定义与聚合（唯一口径）
+
+对目标节点 $i$、informative 尺度 $k\in\mathcal K_{\text{info}}$，在固定抽样上计算：
+
+1. **active target 判定**：该 $(i,k)$ 上 Oracle cross-RMS $\sqrt{\mathbb E_{s}\sum_{j\ne i}J^{\ast 2}_{j}}>10^{-10}$ 时称 active
+   （本 DGP 下目标 0、1 恒为 inactive，仅目标 2–4 active）。cross 指标只在 active target 上聚合。
+2. **cross-Jacobian Pearson**（逐 target/level）：$\mathrm{corr}\left(\{J_{\theta,j}\},\{J^\ast_{j}\}\right)$，
+   在样本×$j\ne i$ 上展平；层内对 active targets 宏平均。
+3. **cross-NRMSE**：$\|J_\theta-J^\ast\|_F/\|J^\ast\|_F$（$j\ne i$，逐 target/level；层内对 active targets 宏平均）。
+4. **cross-energy ratio**：$\mathbb E[J_\theta^2]/\mathbb E[J^{\ast2}]$（同上）。
+5. **score 精度**：$\sqrt{\mathbb E(s_\theta-s^\ast)^2}$ 与 Pearson（层内对所有 targets 宏平均；次要指标）。
+6. **依赖矩阵**：$D_{j,i}=\frac1{|\mathcal S||\mathcal K_{\text{info}}|}\sum_{s,k}J_\theta^2$（样本与 informative 尺度），
+   $j\ne i$；以 $A^\ast$ 为标签计算 AUROC/AUPRC（20 个跨节点对，4 条真边）——**次要观察指标，不作为 Q1–Q3 的判定条件**。
+7. **聚合**：`overall` = informative 尺度上逐层宏平均后再对层等权平均；`band` = 该噪声带内（与
+   informative 尺度取交集）逐层宏平均；seed 统计 = 5 个 seed 的 mean ± 样本标准差；
+   总体（跨族）= 先按族求 seed 均值，再对族等权宏平均。
+
+### 6.4 预注册判定规则
+
+阈值冻结在 `configs/m3_jacobian.yaml::m3.criteria`（在 M3 首次读取 Test 之前写入并 commit）：
 
 - **Q1：Standard Diffusion 能否学习条件敏感性？**
-  - 答"是"：overall cross-Pearson $\ge0.80$ **且** cross-NRMSE $\le0.60$ **且** 依赖 AUROC $\ge0.90$；
-  - 答"部分"：cross-Pearson $\ge0.50$ 或 AUROC $\ge0.75$，但不满足"是"；
-  - 否则答"否"。
+  - "是"：overall cross-Pearson $\ge$ `q1.cross_pearson_min` **且** cross-NRMSE $\le$ `q1.cross_nrmse_max`；
+  - "部分"：cross-Pearson $\ge$ `q1.partial_pearson_min`；
+  - 否则"否"。
 - **Q2：Oracle-JA Diffusion 是否能够恢复真实 Jacobian？**
-  - 答"是"：overall cross-Pearson $\ge0.95$ **且** cross-NRMSE $\le0.25$ **且** energy ratio $\in[0.8,1.25]$，
-    且相对 A 臂在 $\ge90\%$ 的 (seed, 目标, 噪声带) 单元上 Pearson 提升；
-  - 答"部分"：cross-Pearson $\ge0.85$ 或 cross-NRMSE $\le0.40$；
-  - 否则答"否"。
+  - "是"：overall cross-Pearson $\ge$ `q2.cross_pearson_min` **且** cross-NRMSE $\le$ `q2.cross_nrmse_max`
+    **且** overlap energy ratio $\in[$`q2.energy_min`$, $`q2.energy_max`$]$ **且** 相对 A 臂在
+    $\ge$ `q2.improve_fraction_min` 的 (seed, target, band) 单元上 Pearson 提升；
+  - "部分"：cross-Pearson $\ge$ `q2.partial_pearson_min`；
+  - 否则"否"。
 - **Q3：Non-Oracle-JA Diffusion 能否通过 Data-driven Teacher 学习敏感性？**
-  - 答"是"：overall cross-Pearson $\ge0.90$ **且** cross-NRMSE $\le0.40$ **且**
-    相对 A 的 Pearson 增益 $\ge90\%$ 的（B 相对 A 的增益）**且** Teacher 自身 cross-Pearson $\ge0.90$；
-  - 答"部分"：cross-Pearson $\ge0.80$ 或增益比例 $\ge50\%$；
-  - 否则答"否"。
-- 若任一 DGP 族上结论相反，必须报告分族结论与总体结论的差异，不得只报总体。
+  - "是"：overall cross-Pearson $\ge$ `q3.cross_pearson_min` **且** cross-NRMSE $\le$ `q3.cross_nrmse_max`
+    **且** $(C-A)/(B-A)$ 的 Pearson 增益比例 $\ge$ `q3.gain_fraction_min`
+    **且** Teacher 自身 overall cross-Pearson $\ge$ `q3.teacher_pearson_min`；
+  - "部分"：cross-Pearson $\ge$ `q3.partial_pearson_min` 或增益比例 $\ge$ `q3.partial_gain_fraction_min`；
+  - 否则"否"。
+- 判定以 3 个 DGP 族分别报告；总体结论 = 三族结论一致时成立，否则如实报告分族差异，不得只报总体。
 
 ## 7. 结果解释约定
 
 - Oracle-JA 只作为合成数据上界诊断；**不得**把 Oracle 臂当作可用方法。
 - Non-Oracle 臂的 Teacher 质量是先验上界：Non-Oracle 的 $J$ 精度不应期望超过 Teacher 自身
   （报告 Teacher 指标作为头雁）。
-- "敏感性学习"与"依赖发现"分开：本阶段只回答 Jacobian 学习/恢复；依赖发现的 AUROC 作为
-  观察指标（小图，20 对），不作为本阶段主要终点。
+- "敏感性学习"与"依赖发现"分开：本阶段主要终点是 cross-Jacobian Pearson / NRMSE / energy ratio；
+  依赖矩阵 AUROC/AUPRC 仅作**次要观察**（20 对、4 正样本，统计功效有限），不得用于 Q1–Q3 判定。
 - 所有结果数字必须可由 `reports/` 下的 JSON/CSV 追溯；未跑过的写"未验证"。
 
 ## 8. 复现与产物

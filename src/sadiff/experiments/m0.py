@@ -45,7 +45,7 @@ def _split_audit(splits) -> Dict[str, Any]:
     audit["train_standardised_mean_abs_max"] = float(np.abs(train_std.mean(axis=0)).max())
     audit["train_standardised_std_dev_max"] = float(np.abs(train_std.std(axis=0) - 1.0).max())
     correlations: Dict[str, float] = {}
-    for other in ("cal", "val", "test"):
+    for other in ("cal", "val"):
         vals = []
         n = min(len(splits.raw["train"]), len(splits.raw[other]))
         for node in range(splits.n_nodes):
@@ -54,6 +54,23 @@ def _split_audit(splits) -> Dict[str, Any]:
         correlations[other] = float(np.max(vals))
     audit["max_abs_corr_with_train"] = correlations
     return audit
+
+
+def _t_noised_reference_z(loc: float, scale: float, u: float, alpha: float, sigma: float, nu: float) -> float:
+    """Independent reference for the Student-t noised density (adaptive quadrature over z).
+
+    ``p_sigma(u) = 1/(alpha*scale) * E_z[ f_t((u - alpha*loc - sigma*z)/(alpha*scale)) ]``
+    with ``z ~ N(0,1)`` and ``f_t`` the standard Student-t density.
+    """
+    from scipy.stats import t as tdist
+
+    def integrand(z: float) -> float:
+        t = (u - alpha * loc - sigma * z) / (alpha * scale)
+        return float(tdist.pdf(t, nu) * np.exp(-0.5 * z * z)) / math.sqrt(2.0 * math.pi)
+
+    z_peak = (u - alpha * loc) / sigma
+    value, _ = quad(integrand, -80.0, 80.0, points=[z_peak], limit=800, epsabs=1e-16, epsrel=1e-13)
+    return float(value / (alpha * scale))
 
 
 def _t_density_reference(loc: float, scale: float, u: float, alpha: float, sigma: float, nu: float) -> float:
@@ -168,6 +185,37 @@ def _math_checks(
         checks["student_t_quadrature_max_rel_err"] = float(max(rel_errors))
         checks["student_t_quadrature_tolerance"] = float(m0_cfg["tol_t_density"])
         checks["student_t_quadrature_pass"] = bool(max(rel_errors) <= float(m0_cfg["tol_t_density"]))
+
+        # Diagnostic: accuracy at far-tail points of the *noised* distribution.
+        # The 128-node Gauss-Laguerre scale-mixture quadrature is validated in the bulk;
+        # extreme tails can degrade (documented in docs/MATH.md §3.3).
+        tail_rel: List[float] = []
+        tail_abs_u: List[float] = []
+        for target in (2, 3, 4):
+            rng_t = np.random.default_rng(500 + target)
+            cond, y = splits.sample_conditions("val", target, 128, rng_t, CPU, F64)
+            params = oracle.params_std(target, cond)
+            for level in (n_levels // 2, n_levels - 1):
+                alpha = float(alphas[level])
+                sigma = float(sigmas[level])
+                eps = torch.randn(128, generator=torch.Generator().manual_seed(900 + level + target), dtype=F64)
+                u = alpha * y + sigma * eps
+                loc_t = params["loc"].detach()
+                idx = torch.argsort((u - alpha * loc_t).abs(), descending=True)[:6].tolist()
+                logp = oracle.noised_log_prob(target, u, cond, alpha, sigma)
+                for i in idx:
+                    ref = _t_noised_reference_z(
+                        float(params["loc"][i]), float(params["scale"][i]), float(u[i]),
+                        alpha, sigma, float(params["nu"]),
+                    )
+                    got = float(torch.exp(logp[i]))
+                    tail_rel.append(abs(got - ref) / ref)
+                    tail_abs_u.append(abs(float(u[i])))
+        checks["student_t_tail_max_rel_err"] = float(max(tail_rel))
+        checks["student_t_tail_max_abs_u"] = float(max(tail_abs_u))
+        checks["student_t_tail_note"] = (
+            "diagnostic only: extreme-tail accuracy of the GL-128 quadrature; not a gate"
+        )
     return checks
 
 
@@ -215,7 +263,7 @@ def _oracle_sensitivity(
         for name, (lo, hi) in bands.items():
             j2_band[name][:, target] /= float(int(hi) - int(lo))
     level_rms_cross = np.sqrt(j2_level_cross / max(n_cross_elements, 1))
-    threshold = float(cfg["m0"].get("informative_rms_threshold", 1e-3))
+    threshold = float(cfg["eval"].get("informative_rms_threshold", 1e-3))
 
     rows: List[Dict[str, Any]] = []
     for dst in range(n_nodes):

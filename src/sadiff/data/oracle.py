@@ -102,6 +102,31 @@ class Oracle:
     def conditional_log_prob(self, node: int, y: Tensor, c_std: Tensor) -> Tensor:
         return conditional_log_prob(self.family, self.params_std(node, c_std), y.to(self.dtype))
 
+    def batch_conditional_log_prob(self, y: Tensor, c_std: Tensor, target: Tensor) -> Tensor:
+        """Batched ``log p(y | c)`` handling mixed target nodes."""
+        y = torch.as_tensor(y, dtype=self.dtype, device=self.device)
+        c_std = torch.as_tensor(c_std, dtype=self.dtype, device=self.device)
+        target = torch.as_tensor(target, device=self.device)
+        out = torch.zeros(y.shape[0], dtype=self.dtype, device=self.device)
+        for node in torch.unique(target).tolist():
+            mask = target == int(node)
+            out[mask] = self.conditional_log_prob(int(node), y[mask], c_std[mask])
+        return out
+
+    def batch_noised_log_prob(self, u: Tensor, c_std: Tensor, target: Tensor, alpha, sigma) -> Tensor:
+        """Batched ``log p_sigma(u | c)`` handling mixed target nodes."""
+        u = torch.as_tensor(u, dtype=self.dtype, device=self.device)
+        c_std = torch.as_tensor(c_std, dtype=self.dtype, device=self.device)
+        target = torch.as_tensor(target, device=self.device)
+        batch = u.shape[0]
+        out = torch.zeros(batch, dtype=self.dtype, device=self.device)
+        alpha_t = self._index_level(alpha, batch)
+        sigma_t = self._index_level(sigma, batch)
+        for node in torch.unique(target).tolist():
+            mask = target == int(node)
+            out[mask] = self.noised_log_prob(int(node), u[mask], c_std[mask], alpha_t[mask], sigma_t[mask])
+        return out
+
     def conditional_score(self, node: int, y: Tensor, c_std: Tensor) -> Tensor:
         y = y.to(self.dtype)
         return conditional_score(self.family, self.params_std(node, c_std), y)
