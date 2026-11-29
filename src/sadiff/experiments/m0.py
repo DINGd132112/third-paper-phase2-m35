@@ -193,15 +193,15 @@ def _math_checks(
         tail_abs_u: List[float] = []
         for target in (2, 3, 4):
             rng_t = np.random.default_rng(500 + target)
-            cond, y = splits.sample_conditions("val", target, 128, rng_t, CPU, F64)
+            cond, y = splits.sample_conditions("val", target, 2048, rng_t, CPU, F64)
             params = oracle.params_std(target, cond)
             for level in (n_levels // 2, n_levels - 1):
                 alpha = float(alphas[level])
                 sigma = float(sigmas[level])
-                eps = torch.randn(128, generator=torch.Generator().manual_seed(900 + level + target), dtype=F64)
+                eps = torch.randn(2048, generator=torch.Generator().manual_seed(900 + level + target), dtype=F64)
                 u = alpha * y + sigma * eps
                 loc_t = params["loc"].detach()
-                idx = torch.argsort((u - alpha * loc_t).abs(), descending=True)[:6].tolist()
+                idx = torch.argsort((u - alpha * loc_t).abs(), descending=True)[:8].tolist()
                 logp = oracle.noised_log_prob(target, u, cond, alpha, sigma)
                 for i in idx:
                     ref = _t_noised_reference_z(

@@ -10,7 +10,7 @@ from .evaluate import (
     fixed_noise,
 )
 from .metrics import auroc_auprc, band_index, energy_ratio, mean_std, normalized_rmse, pearson
-from .providers import OracleProvider, TeacherProvider
+from .providers import DiffusionProvider, OracleProvider, TeacherProvider
 
 __all__ = [
     "pearson",
@@ -26,4 +26,5 @@ __all__ = [
     "fixed_noise",
     "OracleProvider",
     "TeacherProvider",
+    "DiffusionProvider",
 ]

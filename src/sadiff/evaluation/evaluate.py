@@ -74,10 +74,11 @@ def compute_informative_levels(
         y_t = torch.tensor(y, dtype=oracle.dtype, device=oracle.device)
         cross = [j for j in range(n_nodes) if j != target]
         for level in range(n_levels):
-            eps = torch.tensor(fixed_noise(n_probe, level, target, eval_seed), dtype=oracle.dtype)
+            eps = torch.tensor(fixed_noise(n_probe, level, target, eval_seed),
+                               dtype=oracle.dtype, device=oracle.device)
             u = alphas[level] * y_t + sigmas[level] * eps
             _, jac = oracle.noised_score_and_jacobian(target, u, c, float(alphas[level]), float(sigmas[level]))
-            cross_j = jac[:, cross].numpy()
+            cross_j = jac[:, cross].detach().cpu().numpy()
             total[level] += float((cross_j ** 2).sum())
             count += int(cross_j.size)
     rms = np.sqrt(total / max(count, 1))
@@ -158,7 +159,7 @@ def evaluate_jacobians(
 
             c_oracle = torch.tensor(cond, dtype=oracle.dtype, device=oracle.device)
             y_oracle = torch.tensor(y, dtype=oracle.dtype, device=oracle.device)
-            eps_oracle = torch.tensor(eps, dtype=oracle.dtype)
+            eps_oracle = torch.tensor(eps, dtype=oracle.dtype, device=oracle.device)
             u_oracle = float(alphas[level]) * y_oracle + float(sigmas[level]) * eps_oracle
             s_star, jac_star = oracle.noised_score_and_jacobian(target, u_oracle, c_oracle,
                                                                 float(alphas[level]), float(sigmas[level]))
@@ -249,7 +250,7 @@ def evaluate_teacher_density(
         nll_teacher = float(teacher_nll(model, cond, target, values))
     oracle_lp = oracle.batch_conditional_log_prob(
         values.detach().cpu(), cond.detach().cpu(), target.detach().cpu()
-    ).numpy()
+    ).detach().cpu().numpy()
     nll_oracle = float(-np.mean(oracle_lp))
     gap = nll_teacher - nll_oracle
     # oracle log-prob is in float64; teacher NLL is float32 loss -> convert consistently

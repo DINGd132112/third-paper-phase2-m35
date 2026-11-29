@@ -8,7 +8,8 @@ import torch
 import torch.nn as nn
 
 from sadiff.data.conditionals import noised_score
-from sadiff.losses.jacobian import dsm_loss, jacobian_loss
+from sadiff.losses.dsm import dsm_loss
+from sadiff.losses.jacobian import jacobian_loss
 
 torch.set_default_dtype(torch.float64)
 

@@ -15,6 +15,7 @@ from torch import Tensor
 
 from ..data.oracle import Oracle
 from ..models.mdn import MDN, teacher_noised_score
+from ..models.score_net import ScoreNet, diffusion_score
 
 
 class OracleProvider:
@@ -40,5 +41,23 @@ class TeacherProvider:
     def __call__(self, u: Tensor, c: Tensor, target: Tensor, alpha, sigma) -> Tuple[Tensor, Tensor]:
         c_req = c.detach().clone().requires_grad_(True)
         s = teacher_noised_score(self.model, c_req, target, u, alpha, sigma)
+        jac = torch.autograd.grad(s.sum(), c_req)[0]
+        return s.detach(), jac.detach()
+
+
+class DiffusionProvider:
+    """Trained diffusion model: ``s = -eps_theta / sigma`` + autodiff Jacobian."""
+
+    kind = "diffusion"
+
+    def __init__(self, model: ScoreNet):
+        self.model = model.eval()
+
+    def __call__(self, u: Tensor, c: Tensor, target: Tensor, alpha, sigma) -> Tuple[Tensor, Tensor]:
+        c_req = c.detach().clone().requires_grad_(True)
+        sigma_t = torch.as_tensor(sigma, dtype=u.dtype, device=u.device)
+        if sigma_t.dim() == 0:
+            sigma_t = sigma_t.expand(u.shape[0])
+        s = diffusion_score(self.model, u, sigma_t, c_req, target)
         jac = torch.autograd.grad(s.sum(), c_req)[0]
         return s.detach(), jac.detach()
