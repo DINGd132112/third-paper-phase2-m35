@@ -56,6 +56,9 @@ def main() -> int:
             candidates = sorted(glob.glob(pattern))
             if not candidates:
                 raise FileNotFoundError(f"no teacher checkpoint for {family} seed {seed}: {pattern}")
+            if len(candidates) > 1:
+                print(f"WARNING: {len(candidates)} teacher checkpoints for {family} seed {seed}; "
+                      f"using the most recent: {candidates[-1]}")
             record = m3.evaluate_saved_teacher(cfg, family, seed, device, dtype, Path(candidates[-1]))
             write_json(path, record)
             teacher_val_records[f"{family}_s{seed}"] = record

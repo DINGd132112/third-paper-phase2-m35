@@ -14,8 +14,8 @@
 > 2. §6.3(7) 明确：band 指标必须先与 informative mask 求交（实现已修正）。
 > 3. §6.4 明确总体结论的"三族一致"操作化：三族全 yes→yes，全 no→no，否则 `mixed`（实现已修正）。
 > 4. §4 补记 λ_J pilot 的时序：pilot（Val-only）→ λ 写入配置并提交（9a876ae）→ 才开始 M3 Test 评价；
->    Q2/Q3 数值口径的文本澄清在 Test 评价已开始后补记，但代码语义在 Test 前已冻结（见 §4 注）。
-> 5. §5 补记：Q3 的 Teacher 质量门槛使用 **Val** 指标（teacher 不接触 Test；实现已修正）。
+>    Q2/Q3 数值口径的文本澄清在 Test 评价已开始后补记，但代码语义在 Test 前已冻结（见 §4/§6.4）。
+> 5. §5 补记：Q3 的 Teacher 质量门槛使用 **Val** 指标（teacher 不接触 Test；实现 `teacher_gate.split=val`）。
 >
 > **v1.2 变更记录（M0 评审闭环）**：
 > 1. DGP 依赖机制 v1.1：三种族共享真值图，但分别为条件均值 / 高阶矩 / 条件尺度依赖。
@@ -216,6 +216,8 @@ $$
 - 所有实验可通过命令行复现（见 README）。
 - **Test 守卫**：`SplitData.sample_batch/sample_conditions` 默认拒绝 Test 划分（抛 `PermissionError`）；
   只有 M3 最终评价显式传 `allow_test=True`。M0/M1/M2 的任何代码路径都不可能静默读取 Test。
+- **Q3 Teacher 质量门槛**：使用 **Val** 指标（teacher 在 Train 上拟合、从不接触 Test）；
+  M3 从冻结的 teacher checkpoint 在 Val 上重评并记录（`reports/results/m3/teacher_val/*.json`，`teacher_gate.split="val"`）。
 
 ## 6. 评价指标与聚合口径（M3 最终，Test）
 
@@ -246,7 +248,8 @@ M3 用相同代码与配置重新计算（确定性，结果一致）。
 
 对目标节点 $i$、informative 尺度 $k\in\mathcal K_{\text{info}}$，在固定抽样上计算：
 
-1. **active target 判定**：该 $(i,k)$ 上 Oracle cross-RMS $\sqrt{\mathbb E_{s}\sum_{j\ne i}J^{\ast 2}_{j}}>10^{-10}$ 时称 active
+1. **active target 判定**：该 $(i,k)$ 上 Oracle cross-RMS（元素均方根，与 §6.2 同口径）
+   $\sqrt{\mathbb E_{s,j\ne i}J^{\ast 2}_{j}}>10^{-10}$ 时称 active
    （本 DGP 下目标 0、1 恒为 inactive，仅目标 2–4 active）。cross 指标只在 active target 上聚合。
 2. **cross-Jacobian Pearson**（逐 target/level）：$\mathrm{corr}\left(\{J_{\theta,j}\},\{J^\ast_{j}\}\right)$，
    在样本×$j\ne i$ 上展平；层内对 active targets 宏平均。
@@ -278,7 +281,7 @@ M3 用相同代码与配置重新计算（确定性，结果一致）。
 - **Q3：Non-Oracle-JA Diffusion 能否通过 Data-driven Teacher 学习敏感性？**
   - "是"：overall cross-Pearson $\ge$ `q3.cross_pearson_min` **且** cross-NRMSE $\le$ `q3.cross_nrmse_max`
     **且** 增益比例 $\rho\ge$ `q3.gain_fraction_min` **且** Teacher 自身 overall cross-Pearson
-    $\ge$ `q3.teacher_pearson_min`。**增益比例定义**：先对每族取各臂 seed 平均的 overall cross-Pearson，
+    （**Val** 指标，来自冻结 teacher checkpoint 的 Val 重评）$\ge$ `q3.teacher_pearson_min`。**增益比例定义**：先对每族取各臂 seed 平均的 overall cross-Pearson，
     $\rho_{\text{family}}=(C-A)/(B-A)$；总体 $\rho$ = 各族 $\rho_{\text{family}}$ 的等权平均
     （若 $B-A\le0$ 则该族无定义，报告 NaN 并注明）。
   - "部分"：cross-Pearson $\ge$ `q3.partial_pearson_min` 或 $\rho\ge$ `q3.partial_gain_fraction_min`；

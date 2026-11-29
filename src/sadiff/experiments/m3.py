@@ -124,15 +124,15 @@ def _cells(record: Mapping[str, Any], bands: Mapping[str, Sequence[int]]) -> Dic
 def _improvement_fraction(records_a: Sequence[Mapping[str, Any]],
                           records_b: Sequence[Mapping[str, Any]],
                           bands: Mapping[str, Sequence[int]]) -> float:
-    """Fraction of (seed, target, band) cells where B's cross-Pearson exceeds A's."""
-    cells_a: Dict[Tuple[int, int, str], float] = {}
-    cells_b: Dict[Tuple[int, int, str], float] = {}
+    """Fraction of (family, seed, target, band) cells where B's cross-Pearson exceeds A's."""
+    cells_a: Dict[Tuple[str, int, int, str], float] = {}
+    cells_b: Dict[Tuple[str, int, int, str], float] = {}
     for rec in records_a:
         for (target, band), value in _cells(rec, bands).items():
-            cells_a[(int(rec["seed"]), target, band)] = value
+            cells_a[(str(rec["family"]), int(rec["seed"]), target, band)] = value
     for rec in records_b:
         for (target, band), value in _cells(rec, bands).items():
-            cells_b[(int(rec["seed"]), target, band)] = value
+            cells_b[(str(rec["family"]), int(rec["seed"]), target, band)] = value
     keys = sorted(set(cells_a) & set(cells_b))
     if not keys:
         return float("nan")
@@ -145,6 +145,7 @@ def _gain_ratio(records_a: Sequence[Mapping[str, Any]], records_b: Sequence[Mapp
     """Per-family and macro ``(C-A)/(B-A)`` on seed-mean overall cross-Pearson."""
     result: Dict[str, float] = {}
     ratios: List[float] = []
+    all_defined = True
     for family in families:
         def _mean_pearson(records) -> float:
             values = [float(rec["jacobian"]["overall"]["cross_pearson"]) for rec in records
@@ -155,7 +156,10 @@ def _gain_ratio(records_a: Sequence[Mapping[str, Any]], records_b: Sequence[Mapp
         result[family] = ratio
         if np.isfinite(ratio):
             ratios.append(ratio)
-    result["overall"] = float(np.mean(ratios)) if ratios else float("nan")
+        else:
+            all_defined = False
+    # PROTOCOL v1.3: if any family's gain ratio is undefined, the macro is NaN (reported, not silently dropped).
+    result["overall"] = float(np.mean(ratios)) if (ratios and all_defined) else float("nan")
     return result
 
 
@@ -305,6 +309,7 @@ def run_arms(cfg: Mapping[str, Any], lambda_j: float, families: Sequence[str], s
 
     arm_records: Dict[str, Dict[str, Any]] = {}
     teacher_records: Dict[str, Dict[str, Any]] = {}
+    teacher_val_records: Dict[str, Dict[str, Any]] = {}
     for family in families:
         for seed in seeds:
             t0 = time.time()
@@ -316,7 +321,7 @@ def run_arms(cfg: Mapping[str, Any], lambda_j: float, families: Sequence[str], s
                 teacher_trainer = TeacherTrainer(family_cfg, splits, seed, device, dtype, logger=logger)
                 teacher_result = teacher_trainer.fit()
                 teacher_model = teacher_result.model
-                ctx.save_checkpoint(
+                teacher_ckpt = ctx.save_checkpoint(
                     {
                         "phase": "m3_teacher",
                         "family": family,
@@ -331,18 +336,40 @@ def run_arms(cfg: Mapping[str, Any], lambda_j: float, families: Sequence[str], s
                     teacher_provider, oracle, splits, schedule, family_cfg, "test", mask["mask"],
                     device, dtype, allow_test=True,
                 )
+                # Q3 teacher-quality gate: Validation only (never Test).
+                teacher_val_eval = _evaluate(
+                    teacher_provider, oracle, splits, schedule, family_cfg, "val", mask["mask"],
+                    device, dtype, allow_test=False,
+                )
                 teacher_record = {
                     "phase": "m3_teacher",
                     "arm": "teacher",
                     "family": family,
                     "seed": int(seed),
                     "lambda_j": 0.0,
+                    "config_hash": ctx.manifest["config_hash"],
+                    "git": ctx.manifest["git"],
+                    "checkpoint": str(teacher_ckpt),
                     "train": {"best_step": teacher_result.best_step, "best_val": teacher_result.best_val},
                     "jacobian": teacher_eval,
                     "elapsed_sec": round(time.time() - t0, 1),
                 }
                 teacher_records[f"{family}_s{seed}"] = teacher_record
                 write_json(out_dir / f"{family}_s{seed}_teacher.json", teacher_record)
+                teacher_val_record = {
+                    "phase": "m3_teacher_val",
+                    "arm": "teacher",
+                    "family": family,
+                    "seed": int(seed),
+                    "lambda_j": 0.0,
+                    "config_hash": ctx.manifest["config_hash"],
+                    "git": ctx.manifest["git"],
+                    "checkpoint": str(teacher_ckpt),
+                    "train": {"best_step": teacher_result.best_step, "best_val": teacher_result.best_val},
+                    "jacobian": teacher_val_eval,
+                }
+                teacher_val_records[f"{family}_s{seed}"] = teacher_val_record
+                write_json(out_dir / "teacher_val" / f"{family}_s{seed}.json", teacher_val_record)
 
                 for arm_key in ("A", "B", "C", "D"):
                     spec = arm_cfg[arm_key]
@@ -415,7 +442,8 @@ def run_arms(cfg: Mapping[str, Any], lambda_j: float, families: Sequence[str], s
                                 overall["cross_nrmse"], overall["cross_energy"],
                                 evaluation["detection"]["auroc"])
 
-    summary = _aggregate(arm_records, teacher_records, cfg, families, seeds, bands)
+    summary = _aggregate(arm_records, teacher_records, cfg, families, seeds, bands,
+                         teacher_val_records=teacher_val_records)
     write_json(out_dir / "m3_summary.json", summary)
     _write_csv(out_dir / "m3_arm_metrics.csv", arm_records, teacher_records, bands)
     logger.info("M3 done: arms summary -> reports/results/m3/m3_summary.json")
@@ -547,6 +575,7 @@ def evaluate_saved_teacher(cfg: Mapping[str, Any], family: str, seed: int, devic
         "family": family,
         "seed": int(seed),
         "lambda_j": 0.0,
+        "checkpoint": str(checkpoint_path),
         "train": {"best_step": int(payload.get("best_step", -1)),
                   "best_val": float(payload.get("best_val", float("nan")))},
         "jacobian": evaluation,

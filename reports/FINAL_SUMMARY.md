@@ -7,7 +7,8 @@
    可以；高阶矩依赖（Mixture）不能。
 2. **Oracle-JA Diffusion 能否恢复真实 Jacobian？→ 不能**（未达到预注册标准；即使有真实 Jacobian 监督也无效）。
 3. **Non-Oracle-JA Diffusion 能否通过 Data-driven Teacher 学习敏感性？→ 不能**（C≈A，无增益）；
-   数据驱动 Teacher 的**解析 Jacobian（MDN）显著更好**（D 臂总体 0.810 vs C 0.655）。
+   数据驱动 Teacher 的**解析 Jacobian（MDN）总体显著更好**（D 臂总体 0.810 vs C 0.655；
+   mixture/student_t 最好、gaussian 的 Pearson 略低于 A/B/C 但 NRMSE 最好）。
 
 **因此当前证据不支持进入因果图阶段**，建议先解决"高阶条件敏感性的可学性"（见 §7）。
 
@@ -56,18 +57,22 @@
 | Q2 Oracle-JA 恢复 Jacobian | partial | no | partial | **mixed** |
 | Q3 Non-Oracle-JA 学敏感性 | yes | no | partial | **mixed** |
 
-关键量：Q2 的 B 臂 cross-NRMSE（0.299/1.241/0.550）均高于 0.25 阈值，单元提升比例 0.733 < 0.90；
-Q3 的 C 相对 A 提升 +0.004/−0.002/+0.002（实质相同），增益比例 $\rho$ = 3.30/−0.17/0.17。
+关键量：Q2 的 B 臂 cross-NRMSE（0.299/1.241/0.550）均高于 0.25 阈值，单元提升比例 **0.622** < 0.90
+（pooled over 135 (family,seed,target,band) 单元；分族 0.444/0.689/0.733）；
+Q3 的 C 相对 A 提升 +0.004/−0.002/+0.002（实质相同），增益比例 $\rho$ = 3.30/−0.17/0.17
+（gaussian 的 3.30 来自 $B-A=0.0013$ 的极小分母，属形式放大，实质无增益）。
 
 ### 2.3 问题回答
 
 **Q1（Standard Diffusion）**：Score 学习很好（score Pearson 0.987、RMSE 0.206），但条件敏感性只在
 均值型/尺度型依赖上恢复；高阶矩型失败（0.135，AUROC 0.675）。→ **"score 学习 ≠ 敏感性学习"**。
+注：student_t 的 Q1 "yes" 处于阈值边缘（NRMSE 0.5954 vs 0.60，2/5 seeds 超阈值），结论不稳健；
+三族结论不一致（总体 mixed），不宣称普遍成立。
 
 **Q2（Oracle-JA）**：给出真实 Jacobian 作为额外监督后，B 相对 A 仅有噪声级提升（gaussian/student_t 已饱和），
-mixture 完全无改善（0.148 vs 0.135）。→ **监督信号不是瓶颈：扩散 Student 在给定预算/损失形式下
-难以恢复 Jacobian**。pilot 的梯度诊断给出机制解释：$L_J$ 的参数梯度只有 $L_{\mathrm{DSM}}$ 的 0.3%–2%
-（λ_J=0.03，输出层偏置无 J 梯度）。
+mixture 完全无改善（0.148 vs 0.135）。→ **在冻结的、未归一化的 $L_J$ 加权（λ_J=0.03）下，
+监督信号不是瓶颈：扩散 Student 难以恢复 Jacobian**（J 项梯度仅 DSM 的 0.3%–2%，见 §3 梯度诊断）。
+该负结论限定于该损失形式/预算；更大 λ、尺度归一化与 $w_J(\sigma)$ 设计留作后续工作。
 
 **Q3（Non-Oracle-JA）**：Teacher Jacobian 本身质量可达 gaussian 0.963 / student_t 0.940，
 但蒸馏进扩散 Student 后 C≈A；mixture 上 teacher 只有 0.521、C 0.132。→ **data-driven teacher 不能
@@ -92,7 +97,7 @@ mixture 0.515 ≈ teacher 上限）→ **"解析 Jacobian 的 MDN + 数据驱动
 |---|---|---|
 | M0 | 两路 PASS-WITH-MINOR → sign-off | Test 描述性读取移除；证据绑定 commit 重生成；尾部精度声明对齐；测试补齐 |
 | M1/M2 | 两路 PASS-WITH-MINOR | 负结果可信性独立确认；per-band∩informative、overall 宏平均、provenance/报告数值修正（已重聚合，无需重训） |
-| M3 | 首轮 BLOCKING（聚合崩溃 + 口径）→ 已修复并重聚合 | detection key 修复；三族一致性规则；Q3 Teacher gate 改用 Val；mask 元素-RMS 协议修订；D 臂诊断/初始化配对列为限制 |
+| M3 | 首轮 BLOCKING（聚合崩溃 + 口径）→ 修复后聚焦复核 **PASS-WITH-MINOR**（无 blocking） | detection key 修复；三族一致性规则；Q3 Teacher gate 改用 Val；mask 元素-RMS 协议修订；band∩informative 重聚合；D 臂诊断/初始化配对列为限制 |
 
 ## 5. 已知限制（不夸大结论）
 
@@ -105,6 +110,8 @@ mixture 0.515 ≈ teacher 上限）→ **"解析 Jacobian 的 MDN + 数据驱动
    部分 config key 为预留未读取；不影响数值复现（manifest 记录 config hash/seed/git）。
 6. 评价用 float32 Oracle（GPU）；与 float64 Oracle 的差异 ≤1.4e-6（评审核对），指标第 4 位可能有 ~1e-3 波动。
 7. informative mask 的 mixture level 14 处于阈值边缘（~1.2e-3）；mask 在多次独立 Val 抽样下稳定。
+8. Q1 的 student_t "yes" 处于 NRMSE 阈值边缘（2/5 seeds 超 0.60）；Q3 gaussian 的形式 "yes" 是极小分母放大；
+   结论以"总体 mixed + 分族如实报告"为准。
 
 ## 6. 建议（go/no-go）
 
