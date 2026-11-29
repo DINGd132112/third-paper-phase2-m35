@@ -48,8 +48,7 @@
         "train_standardised_std_dev_max": 5.10702591327572e-15,
         "max_abs_corr_with_train": {
           "cal": 0.054082336235340124,
-          "val": 0.05496381676241031,
-          "test": 0.02834042370549859
+          "val": 0.05496381676241031
         }
       },
       "checks": {
@@ -173,8 +172,7 @@
         "train_standardised_std_dev_max": 2.6645352591003757e-15,
         "max_abs_corr_with_train": {
           "cal": 0.05940854758493928,
-          "val": 0.01930336720920795,
-          "test": 0.037190836253296805
+          "val": 0.01930336720920795
         }
       },
       "checks": {
@@ -293,8 +291,7 @@
         "train_standardised_std_dev_max": 2.4424906541753444e-15,
         "max_abs_corr_with_train": {
           "cal": 0.031831282846296584,
-          "val": 0.03319241441725105,
-          "test": 0.0626095547728208
+          "val": 0.03319241441725105
         }
       },
       "checks": {
@@ -319,6 +316,9 @@
         "student_t_quadrature_max_rel_err": 1.2805268594955128e-06,
         "student_t_quadrature_tolerance": 0.0001,
         "student_t_quadrature_pass": true,
+        "student_t_tail_max_rel_err": 4.284910610420305e-05,
+        "student_t_tail_max_abs_u": 5.549466417396815,
+        "student_t_tail_note": "diagnostic only: extreme-tail accuracy of the GL-128 quadrature; not a gate",
         "all_pass": true
       },
       "sensitivity": {
@@ -398,11 +398,53 @@
       "all_checks_pass": true
     }
   },
-  "config_hash": "1360aadaca8db7aefe32d8a53f00d375ca02da8e7e8be006835e8434cd80bfd5",
+  "config_hash": "a3ef9bbe1f269a86c57ed741b9cdcde2476eaaae227a6467ec3846bd1f58c2d0",
   "git": {
-    "commit": "21de5b216fe69154eeb58ba53da8c52b5159adde",
+    "commit": "e850758bb4d9bcc8d154fe5eda16daa11d3167c7",
     "branch": "main",
-    "dirty": "yes"
+    "dirty": "yes",
+    "dirty_paths": [
+      "M paper/bilingual/main_bilingual.tex",
+      "M paper/figures/fig_attr_heatmap.pdf",
+      "M paper/main_pilot_v3.pdf",
+      "M paper/main_pilot_v3.tex",
+      "M phase2/reports/logs/m0_foundation.log",
+      "M phase2/reports/results/m0_foundation.json",
+      "M phase2/src/sadiff/experiments/m0.py",
+      "?? code/caflow_suite/rca_ob_metric.py",
+      "?? code/figstyle_ccf_a.py",
+      "?? code/figstyle_demo.py",
+      "?? code/ganf_eval.py",
+      "?? code/ganf_train.py",
+      "?? code/make_fig_anchors_www.py",
+      "?? docs/设计/codex_diffusion_v2_prompt.md",
+      "?? docs/设计/codex_skill_prompt.md",
+      "?? docs/评审/codex_review_final.md",
+      "?? docs/评审/deepseek_review_dualpillar.md",
+      "?? jacobian-sensitivity-research/runs/summary_console2.log",
+      "?? jacobian-sensitivity-research/scripts/patch_hash.py",
+      "?? paper/figures/architecture_v2_skeleton.tex",
+      "?? paper/main_v15.tex",
+      "?? paper/test_zh.tex",
+      "?? results/raw/ccd_families/",
+      "?? results/raw/diffusion_structure_msl_s0.npz",
+      "?? results/raw/diffusion_structure_msl_s1.npz",
+      "?? results/raw/diffusion_structure_msl_s2.npz",
+      "?? results/raw/diffusion_structure_msl_s3.npz",
+      "?? results/raw/diffusion_structure_msl_s4.npz",
+      "?? results/raw/diffusion_structure_psm_s0.npz",
+      "?? results/raw/diffusion_structure_psm_s1.npz",
+      "?? results/raw/diffusion_structure_psm_s2.npz",
+      "?? results/raw/diffusion_structure_psm_s3.npz",
+      "?? results/raw/diffusion_structure_psm_s4.npz",
+      "?? results/raw/diffusion_structure_smap_s0.npz",
+      "?? results/raw/diffusion_structure_smap_s1.npz",
+      "?? results/raw/diffusion_structure_smap_s2.npz",
+      "?? results/raw/diffusion_structure_smap_s3.npz",
+      "?? results/raw/diffusion_structure_smap_s4.npz",
+      "?? results/raw/diffusion_structure_swat_s0.npz",
+      "?? results/raw/diffusion_structure_swat_s1.npz"
+    ]
   },
   "seed": 0
 }

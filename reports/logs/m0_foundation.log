@@ -1,9 +1,9 @@
-01:59:30 | INFO | config=D:\第三篇论文\phase2\configs\m0_foundation.yaml
-01:59:30 | INFO | config_hash=1360aadaca8db7aefe32d8a53f00d375ca02da8e7e8be006835e8434cd80bfd5
-01:59:30 | INFO | [gaussian] splits: {'train': 10001, 'cal': 20001, 'val': 30001, 'test': 40001}
-01:59:31 | INFO | [gaussian] fd: |score|=1.61e-10 |J|=4.51e-11 | t_quad=n/a | nonedge_max=0.00e+00 | AUROC=1.0000
-01:59:31 | INFO | [mixture] splits: {'train': 10001, 'cal': 20001, 'val': 30001, 'test': 40001}
-01:59:31 | INFO | [mixture] fd: |score|=1.31e-10 |J|=3.03e-10 | t_quad=n/a | nonedge_max=0.00e+00 | AUROC=1.0000
-01:59:32 | INFO | [student_t] splits: {'train': 10001, 'cal': 20001, 'val': 30001, 'test': 40001}
-01:59:32 | INFO | [student_t] fd: |score|=1.06e-09 |J|=7.24e-10 | t_quad={'student_t_quadrature_max_rel_err': 1.28e-06, 'student_t_quadrature_tolerance': 0.0001} | nonedge_max=0.00e+00 | AUROC=1.0000
-01:59:32 | INFO | wrote reports\results\m0_foundation.json and reports\results\m0_oracle_sensitivity.csv
+02:23:04 | INFO | config=D:\第三篇论文\phase2\configs\m0_foundation.yaml
+02:23:04 | INFO | config_hash=a3ef9bbe1f269a86c57ed741b9cdcde2476eaaae227a6467ec3846bd1f58c2d0
+02:23:04 | INFO | [gaussian] splits: {'train': 10001, 'cal': 20001, 'val': 30001, 'test': 40001}
+02:23:05 | INFO | [gaussian] fd: |score|=1.61e-10 |J|=4.51e-11 | t_quad=n/a | nonedge_max=0.00e+00 | AUROC=1.0000
+02:23:05 | INFO | [mixture] splits: {'train': 10001, 'cal': 20001, 'val': 30001, 'test': 40001}
+02:23:05 | INFO | [mixture] fd: |score|=1.31e-10 |J|=3.03e-10 | t_quad=n/a | nonedge_max=0.00e+00 | AUROC=1.0000
+02:23:06 | INFO | [student_t] splits: {'train': 10001, 'cal': 20001, 'val': 30001, 'test': 40001}
+02:23:09 | INFO | [student_t] fd: |score|=1.06e-09 |J|=7.24e-10 | t_quad={'student_t_quadrature_max_rel_err': 1.28e-06, 'student_t_quadrature_tolerance': 0.0001, 'student_t_tail_max_rel_err': 4.285e-05, 'student_t_tail_max_abs_u': 5.54946642} | nonedge_max=0.00e+00 | AUROC=1.0000
+02:23:09 | INFO | wrote reports\results\m0_foundation.json and reports\results\m0_oracle_sensitivity.csv
