@@ -588,7 +588,30 @@ class M35Runner:
                    "config_sha256": config_hash(self.cfg),
                    "git_commit": self._git.get("commit", ""),
                    "finished_at": time.time()}
-        write_json(self.results_root / ("run_manifest_smoke.json" if self.smoke else "run_manifest.json"), summary)
+        if self.smoke:
+            write_json(self.results_root / "run_manifest_smoke.json", summary)
+        else:
+            # keep per-stage manifests and a combined view (main + ablations are separate runs)
+            write_json(self.results_root / f"run_manifest_{stage}.json", summary)
+            manifest_path = self.results_root / "run_manifest.json"
+            existing: Dict[str, Any] = {}
+            if manifest_path.exists():
+                try:
+                    existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+                except Exception:
+                    existing = {}
+            stages = dict(existing.get("stages", {}))
+            stages[stage] = summary
+            combined = {
+                "stages": stages,
+                "completed": sum(int(item.get("completed", 0)) for item in stages.values()),
+                "failed": sum(int(item.get("failed", 0)) for item in stages.values()),
+                "skipped": sum(int(item.get("skipped", 0)) for item in stages.values()),
+                "config_sha256": config_hash(self.cfg),
+                "git_commit": self._git.get("commit", ""),
+                "finished_at": time.time(),
+            }
+            write_json(manifest_path, combined)
         self.logger.info("M3.5 run finished: completed=%d failed=%d skipped=%d",
                          len(completed), len(failed), len(skipped))
         return summary
