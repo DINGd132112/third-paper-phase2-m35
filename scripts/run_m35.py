@@ -35,6 +35,8 @@ def main(argv=None) -> int:
     parser.add_argument("--stage", default="all", choices=["main", "ablations", "all"])
     parser.add_argument("--smoke", action="store_true", help="tiny smoke run (not formal results)")
     parser.add_argument("--force", action="store_true", help="re-run even if completed")
+    parser.add_argument("--resume", action="store_true",
+                        help="resume completed runs (default behaviour; explicit flag kept for symmetry)")
     parser.add_argument("--no-resume", action="store_true", help="disable resume")
     parser.add_argument("--device", default=None)
     parser.add_argument("--set", dest="overrides", action="append", default=None,

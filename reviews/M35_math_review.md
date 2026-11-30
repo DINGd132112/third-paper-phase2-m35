@@ -77,3 +77,42 @@
 ## 5. 结论意见
 
 M3.5 的**数学推导与 E/F/G/H 核心实现是正确的**，可据此继续；但 **M35-M1（共享 teacher 被 A2/B2 改写）与 M35-M2（A_wide 退化为 A）必须在运行 `--stage ablations` 之前修复**，否则 B2/B3/G_β/H_init_only/H_frozen 与 Q2(iv)/Q6 的证据不成立。M35-M3/M4（分布指标跨臂偏差）与 M35-M5/M6（选择准则/判定门与协议不符）会直接影响 Q1/Q5/Q6 的解读，建议在消融与最终分析前一并修复；其余 LOW 项可在报告阶段处理。
+
+---
+
+# Re-review（v1.1，commit `e7e069d`）
+
+**评审人**：reviewer-m35-math（同一评审人） · **日期**：2026-11-30 · **对象**：`e7e069d`（M3.5 v1.1，独立复核后的修订；正式矩阵重跑前）
+**方法**：`git diff 1331820..e7e069d` 逐文件复核 + 全量 pytest + 独立 CPU tiny 数值/端到端复验（脚本 `artifacts/m35_rereview_checks.py`，输出 `artifacts/m35_rereview_checks.json`；scratch run 目录 `artifacts/m35_rereview_runs/`，**未读取/未改动正在进行的正式 Test 指标**）。**未修改任何 src/config/tests**。
+**测试**：`python -m pytest tests -q -p no:cacheprovider` → **146 passed in 13.35s**（v1.0 为 134）。
+**数学核心未变**：`git diff` 显示 `src/sadiff/models/`、`losses/`、`trainers/`（除评估/runner 接线）无改动，故原 §1（noisy MDN、E 无偏性/Jacobian、F 链式、G 对齐、H 迁移）的 PASS 结论继续有效。
+
+## Findings 状态
+
+| ID | 状态 | 复核证据 |
+|---|---|---|
+| M35-M1 共享 teacher 被 A2/B2 改写 | **RESOLVED** | 代码：A2 `anchor_copy = copy.deepcopy(teacher)`（`m35_runner.py:455-457`）、B2 `mdn_for_model = copy.deepcopy(teacher)`（`:400`）。**端到端行为复验**（tiny cfg，gaussian s0）：先跑 D0 并快照，再同一 runner pass 依次跑 E→A2→F→B2→B3→G_beta_0.1→H_init_only；结束后 D0 checkpoint 逐位不变（True）；A2 的 `anchor.*` 与 B2 的 `mdn.*` 各 10/10 张量相对 D0 已改变（说明确实在**私有副本**上训练）；H_init_only 的 `cond_encoder.0/2` 权重与**未污染**的 D0 `trunk.0/2` 逐位相等（True）。新增回归测试 `test_joint_finetune_uses_private_anchor_copy`、`test_teacher_is_copied_before_mutating_ablations` 存在（后者仍为源码 grep，见 N3）。 |
+| M35-M2 A_wide 退化为 A | **RESOLVED**（数值与 lead 描述略有差异） | 真实配置实测：F trainable=**23,737**，细网格选中 **width=136 / 23,297 / gap=1.85%**（≤5%，且 ≠128；A=20,921）。lead 所述"≈140 / ≈1.4%"为近似，实际为 136/1.85%，不影响结论。runner 在 gap>5% 时抛 `RuntimeError`（`m35_runner.py:433-437`，`PARAM_MATCH_TOLERANCE=0.05`）；用 monkeypatch 注入 width=128 的坏匹配后，A_wide run 记为 `failed` 且错误信息含 "cannot match F trainable params"（行为验证通过）。协议 v1.1 已明确"匹配 F 可训练扩散参数、±5% 硬性、A 即 E 的可训练容量对照"。测试 `test_parameter_matched_control` 断言 gap≤5% 且 width≠A。 |
+| M35-M3 采样 CRPS 偏差 | **RESOLVED（估计器口径）**，余 1 处文档 nit（N2） | 现在所有臂（含解析 MDN）都走同一 `sample_pf_ode`+`_crps_from_samples`（m=64，100 步），解析闭式仅作诊断（`crps_closed` 等）；跨臂主对比同估计器 → 口径一致，配对差中偏差近似抵消。实测 m=64 时该估计量仍**向上**偏 +0.00803（N(0,1) 的 CRPS 0.23369→0.24172，**+3.44%**；理论 ≈E\|X−X'\|/(2m)）。MATH §7.3 已写"同一估计器用于所有臂、偏差在报告中量化"，但**未给出 CRPS 偏差方向/量级公式**（仅 PICP 写了向下），且配对抵消只是近似（偏差项含模型自身 E\|X−X'\|，跨模型不完全相同）。 |
+| M35-M4 PICP 采样分位数偏低 | **RESOLVED（口径+披露）** | 所有臂用同一 PF 采样分位数（m=64），跨臂可比；实测 m=64 期望覆盖率 **0.8745**（vs 0.90 向下 ≈2.6pp），MATH §7.3 明确写"采样分位数有限样本覆盖率会略低于 90%，不能解释为校准差异"；解析臂另报精确 `picp90_closed`。tiny 复验：解析 MDN `picp90=0.85`（采样） vs `picp90_closed=0.90`，方向一致。 |
+| M35-M5 β 选择准则未实现 | **RESOLVED** | 协议 v1.1 §3.3：β=1.0 预注册、**不做任何 Val/Test 选择**，G_β∈{0.1,10} 仅敏感性；`configs/m35.yaml` 删除 `selection: val_teacher_jacobian_nrmse`，改为 `note`；代码无任何 β 选择路径，G_β 仅作独立 run 报告（Q6 引用）。 |
+| M35-M6 Q1/Q2/Q3 判定门与协议不符 | **RESOLVED** | 代码复核：Q1 同时要求 `beat_A ∧ beat_C ∧ mixture_gain≥20% ∧ crps_ci_ok(ci_low/a_crps > −5%) ∧ cost_ratio≤3×`（`m35_analysis.py:203-247`）；Q2 要求 `F>B3 显著 ∧ B3 相对 A 无显著提升 ∧ capacity_controlled=True`，A_wide 缺失时明确 `pending` 而非默认通过（`:249-284`）；Q3 仅在 `better_a ∧ better_d1` 判 `supported_distillation`，否则 `efficiency_or_fit_gain_only`（`:286-311`）。显著性统一 `_sig`=Holm p<α ∧ n≥min_n ∧ CI 方向（`:82-90`），阈值来自 `m35.stats.criteria`；student–teacher gap 由 `evaluate_hybrid.score_gap` 产生（`score_rmse_vs_reference/score_nrmse_vs_reference`），经 aggregation 映射为 `score_gap_rmse/nrmse`（实测 G_beta run 该字段有限）。 |
+| M35-M7 mask 按 family 缓存 | **RESOLVED** | `_mask_cache` 键改为 `(family, seed)`，`_prepare_data` 按 seed 计算（`m35_runner.py:172-176`），与冻结 M3 的 per-seed mask 一致。 |
+| M35-M8 文档/配置不一致 | **PARTIAL** | 已修：MATH §7.2 改为对数网格/M=100（smoke 20）、§7.3 m=64、§3.1 增补 E/A 的 1/σ² 加权披露（M35-M11 一并 RESOLVED）。**仍 OPEN**：MATH §4.1 特征仍写 `{μ_k−μ_l}_{k<l}`（无绝对值），代码用 `.abs()`（协议 §3.2 写"两两距离"，代码正确、MATH 文字仍错）——纯文档，见 N1。 |
+| M35-M9 E Anchor-NLL 缺失 | **RESOLVED** | `distribution_metrics` 对非解析臂若存在 `.anchor`（HybridAnchorResidual）即计算 `anchor_nll`；实测 hybrid 的 `anchor_nll` 有限、`nll` 为 NaN（符合"仅解析 MDN 报 NLL"）。协议 §7.1 同步改为 E/A2 报 Anchor NLL。 |
+| M35-M10 关键测试缺失 | **RESOLVED-with-minor** | 新增且全通过：PF-ODE 恢复测试（`test_pf_ode_sampler_recovers_mdn_conditional`，200 步/1024 样本 vs 闭式均值与 CRPS）、F φ-路径反事实（`test_mdn_feature_path_contributes_to_jacobian`，detach φ 后 J 必须改变）、E 残差无偏性 MC、CRPS 采样收敛、4 个新 trainer 的 train/val-only 泄漏、A_wide 匹配、score_gap 诊断、runner 教师拷贝。残留测试质量 nit 见 N3/N4。 |
+| M35-M11 E/A 目标加权差异未披露 | **RESOLVED** | MATH §3.1 新增"E/A2 为 Score 空间 1/σ² 加权、与 A 的 ε-空间未加权 DSM 的可比性披露"；协议 §5/§9 同步。 |
+
+## 新增问题（均 minor，不阻塞）
+
+- **N1（minor，文档）**：MATH §4.1 的 `{μ_k−μ_l}` 与代码 `.abs()` 仍不一致（与 M35-M8③ 同一处未修）。建议改成 `{|μ_k−μ_l|}` 或"分量均值两两距离"，与协议 §3.2 对齐。
+- **N2（minor，文档）**：MATH §7.3 未写 CRPS 采样偏差的**方向与量级**。建议补一句：该估计量期望 = CRPS + E\|X−X'\|/(2m)（**向上**偏；m=64 时 N(0,1) 实测 +0.008/+3.4%），PICP 采样分位数**向下**偏（m=64 实测 0.8745）；配对差中仅近似抵消（偏差含模型自身 E\|X−X'\|）。
+- **N3（minor，测试质量）**：M35-M1 的回归测试中，`test_runner_copies_teacher_for_mutating_ablations`（test_anchor_residual.py）与 `test_teacher_is_copied_before_mutating_ablations`（test_m35_leakage.py）仍为源码字符串 grep；`test_joint_finetune_uses_private_anchor_copy` 是 trainer 级（由测试自己 deepcopy），**没有** runner 级行为测试。建议补一个 tiny `M35Runner` 端到端测试：跑 D0 → A2/B2 后断言 D0 checkpoint 逐位不变（本次复核已用 scratch run 外部验证通过，故不影响结论）。
+- **N4（minor，测试强度）**：`test_residual_target_is_unbiased_for_the_residual_score` 允许误差 0.15（相对 score 量级偏松）；建议用更多样本/报告 MC 标准误或把容差收紧到 ~3–5 倍标准误。
+- **N5（observation）**：解析 MDN 臂现在也要跑 PF-ODE 采样（正式配置 128 条件/目标 ×5 目标 ×64 样本 ×100 步 ≈ 4×10⁶ 次 score 前向/run），测试指标计算成本明显上升；属预期代价，建议在 efficiency 报告注明（不影响数学/口径）。
+
+## Re-review 结论
+
+> ### **PASS-WITH-MINOR —— 无 blocking；M35-M1/M2/M3/M4/M5/M6/M7/M9/M11 全部 RESOLVED（M35-M8 仅剩 §4.1 文档一处；M35-M10 仅剩测试质量 nit）**
+>
+> v1.1 的修复在代码、文档、测试三个层面均与独立复核意见一致；关键修复（私有 teacher 深拷贝、A_wide 细网格+±5% 硬校验、统一 PF 采样估计器、β 固定、Q 判定门、per-seed mask、Anchor NLL、score-gap）均经**独立行为/数值复验**通过。剩余 N1–N5 均为文档/测试质量 minor，不改变任何方法数学、评价口径或预注册判定逻辑，可在正式报告阶段处理；**正式矩阵可以继续运行**。

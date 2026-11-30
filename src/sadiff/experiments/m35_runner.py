@@ -121,6 +121,7 @@ class M35Runner:
         self.results_root.mkdir(parents=True, exist_ok=True)
         self._data_cache: Dict[Tuple[str, int], Tuple[Dict[str, Any], Any, Any, Any, Dict[str, Any]]] = {}
         self._mask_cache: Dict[Tuple[str, int], Dict[str, Any]] = {}
+        self._config_hashes: Dict[Tuple[str, int], str] = {}
         self._git = git_state(_repo_root())
         self._tables: Dict[str, List[Dict[str, int]]] = {}
 
@@ -156,8 +157,12 @@ class M35Runner:
             return False
         expected = status.get("config_sha256")
         stored = payload.get("config_sha256")
-        if stored is not None and expected is not None and stored != expected:
-            self.logger.warning("stale run %s/%s/s%d: config hash %s != %s", method, dgp, seed, stored, expected)
+        # compare against the *current* per-family config, not just the run's own status
+        current = self._config_hashes.get((dgp, seed))
+        reference = current if current is not None else expected
+        if stored is not None and reference is not None and stored != reference:
+            self.logger.warning("stale run %s/%s/s%d: config hash %s != current %s",
+                                method, dgp, seed, stored, reference)
             return False
         return True
 
@@ -168,6 +173,7 @@ class M35Runner:
         key = (family, seed)
         if key not in self._data_cache:
             family_cfg = deep_merge(self.cfg, {"data": {"family": family}})
+            self._config_hashes[key] = _config_hash(family_cfg)
             seed_everything(seed)
             dgp = SyntheticDGP(DGPParams.from_config(family_cfg["data"]))
             splits = build_splits(dgp, family_cfg["data"], seed=seed)
@@ -336,12 +342,17 @@ class M35Runner:
         except Exception:
             efficiency = {"error": traceback.format_exc()}
         budget = self._budget(method, family_cfg, extra_dict, teacher_payload or payload)
+        params_total = count_parameters(score_model)
+        params_trainable = count_trainable(score_model)
+        if params_trainable == 0 and hasattr(score_model, "mdn"):
+            # analytic MDN arms (D0/A0/D1): the MDN itself is the trained model
+            params_trainable = count_parameters(score_model.mdn)
         budget.update({
             "train_time_sec": round(float(train_time_sec), 3),
             "eval_time_sec": evaluation.get("eval_time_sec", float("nan")),
             "total_train_time_sec": round(float(train_time_sec) + float(budget["teacher_train_time_sec"]), 3),
-            "params_total": count_parameters(score_model),
-            "params_trainable": count_trainable(score_model),
+            "params_total": params_total,
+            "params_trainable": params_trainable,
             "checkpoint_mb": self._checkpoint_path(method, family, seed).stat().st_size / (1024 ** 2),
         })
         efficiency.update({"budget": budget, "extra": extra_dict})

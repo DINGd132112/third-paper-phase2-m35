@@ -22,6 +22,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Re-aggregate M3.5 results")
     parser.add_argument("--config", default=str(ROOT / "configs" / "m35.yaml"))
     parser.add_argument("--skip-analysis", action="store_true")
+    parser.add_argument("--allow-partial", action="store_true",
+                        help="allow analysis.json on an incomplete matrix (interim diagnostics only)")
     args = parser.parse_args(argv)
     os.chdir(ROOT)
     cfg = load_config(Path(args.config))
@@ -41,7 +43,7 @@ def main(argv=None) -> int:
         print(method.ljust(12) + "".join(cells))
     print(f"\nfailures: {len(output['failures'])}")
     if not args.skip_analysis:
-        analysis = analyze(cfg)
+        analysis = analyze(cfg, allow_partial=args.allow_partial)
         print("\n=== M3.5 verdicts ===")
         for key in ("q1_anchor", "q2_features", "q3_distillation", "q4_initialization", "q5_vs_MDN"):
             print(f"{key}: {analysis[key].get('verdict')}")

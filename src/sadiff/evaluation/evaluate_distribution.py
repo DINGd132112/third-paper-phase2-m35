@@ -1,4 +1,4 @@
-"""Distribution metrics for M3.5 (CRPS / PICP / PIT / conditional moments).
+﻿"""Distribution metrics for M3.5 (CRPS / PICP / PIT / conditional moments).
 
 - Analytic mixture arms (``NoisyMDNScore``): exact mixture NLL, closed-form CRPS,
   PIT KS statistic.
@@ -132,10 +132,10 @@ def distribution_metrics(
     oracle: Oracle,
     splits: SplitData,
     cfg: Mapping[str, Any],
-    split: str = "test",
+    split: str = "val",
     device: Optional[torch.device] = None,
     dtype: torch.dtype = torch.float32,
-    allow_test: bool = True,
+    allow_test: bool = False,
 ) -> Dict[str, Any]:
     """Distribution metrics with a **common** PF-sampled estimator across all arms.
 
@@ -219,10 +219,10 @@ def region_metrics(
     oracle: Oracle,
     splits: SplitData,
     cfg: Mapping[str, Any],
-    split: str = "test",
+    split: str = "val",
     device: Optional[torch.device] = None,
     dtype: torch.dtype = torch.float32,
-    allow_test: bool = True,
+    allow_test: bool = False,
 ) -> Dict[str, Any]:
     """Score/Jacobian metrics in Peak / Interpeak-overlap / Low-density regions (mixture only)."""
     if getattr(oracle, "family", "") != "mixture":

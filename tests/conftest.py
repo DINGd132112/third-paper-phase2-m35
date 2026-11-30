@@ -8,6 +8,11 @@ from pathlib import Path
 import pytest
 import torch
 
+# Make the test suite order-independent: several M3.5 tests build float64 tensors and
+# compare against independent references.  (The frozen M0-M3 test files already set this
+# at import time, so this only removes the previous import-order dependency.)
+torch.set_default_dtype(torch.float64)
+
 SRC = Path(__file__).resolve().parents[1] / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))

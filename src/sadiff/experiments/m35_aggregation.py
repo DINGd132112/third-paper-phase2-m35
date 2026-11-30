@@ -88,8 +88,8 @@ def _run_row(run_root: Path, method: str, family: str, seed: int) -> Dict[str, A
     for key in HEADLINE_METRICS:
         if key in overall:
             row[key] = float(overall[key])
-        elif key in jac.get("detection", {}):
-            row[key] = float(jac["detection"][key])
+        elif key.startswith("detection_") and key[len("detection_"):] in jac.get("detection", {}):
+            row[key] = float(jac["detection"][key[len("detection_"):]])
         elif key in ("crps", "crps_closed", "nll", "anchor_nll", "picp90", "picp90_closed", "pit_ks"):
             distribution = test.get("distribution", {})
             if key in distribution:

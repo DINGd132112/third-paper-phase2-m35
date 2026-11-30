@@ -149,7 +149,7 @@ def _finite(value: Any) -> bool:
         return False
 
 
-def analyze(cfg: Mapping[str, Any], write: bool = True) -> Dict[str, Any]:
+def analyze(cfg: Mapping[str, Any], write: bool = True, allow_partial: bool = False) -> Dict[str, Any]:
     result_root = Path(str(cfg["run"]["reports_dir"])) / "results" / "m35"
     aggregated_doc = _load(result_root / "aggregated.json")
     if aggregated_doc is None:
@@ -159,6 +159,16 @@ def analyze(cfg: Mapping[str, Any], write: bool = True) -> Dict[str, Any]:
     rows: List[Mapping[str, Any]] = aggregated_doc["rows"]
     families = list(aggregated_doc["families"])
     methods = list(aggregated_doc["methods"])
+    seeds = list(aggregated_doc.get("seeds", cfg["m35"]["seeds"]))
+    expected_runs = len(ALL_METHODS) * len(families) * len(seeds)
+    completed_runs = sum(1 for row in rows if row.get("status") == "completed")
+    matrix_complete = completed_runs >= expected_runs
+    if not matrix_complete and not allow_partial:
+        raise RuntimeError(
+            f"M3.5 matrix incomplete: {completed_runs}/{expected_runs} runs completed; "
+            "wait for the formal runs to finish or call analyze(..., allow_partial=True) "
+            "for an interim diagnostic (never used as final evidence)."
+        )
     bootstrap = int(cfg["m35"]["stats"].get("bootstrap", 10000))
     ci_level = float(cfg["m35"]["stats"].get("ci", 0.95))
     criteria = _criteria(cfg)
@@ -332,23 +342,33 @@ def analyze(cfg: Mapping[str, Any], write: bool = True) -> Dict[str, Any]:
         elif convergence.get("faster", False):
             q4["verdict"] = "training_efficiency_only"
 
-    # ---------------- Q5: best hybrid vs D1 ----------------
+    # ---------------- Q5: hybrid vs D1 (multiplicity-controlled) ----------------
+    # Pre-registered: test EVERY hybrid against D1 (macro cross-Pearson primary), Holm across
+    # the hybrid family, require n>=min_n and CI>0. The "best hybrid" label is diagnostic only;
+    # it cannot be used for a second, unadjusted test (no Test-based cherry-picking).
     q5: Dict[str, Any] = {"comparisons": {}, "verdict": "not_supported"}
-    if best_overall and "D1" in methods:
-        for family in families + ["macro"]:
-            q5["comparisons"][f"{best_overall}_vs_D1_cross_pearson_{family}"] = compare(
-                best_overall, "D1", "cross_pearson", family)
-            q5["comparisons"][f"{best_overall}_vs_D1_cross_nrmse_{family}"] = compare(
-                best_overall, "D1", "cross_nrmse", family)
-        q5["comparisons"] = _holm_block(q5["comparisons"])
-        beats_macro = (_sig(q5["comparisons"].get(f"{best_overall}_vs_D1_cross_pearson_macro", {}), 1, criteria)
-                       and q5["comparisons"][f"{best_overall}_vs_D1_cross_pearson_macro"]["mean_diff"]
-                       > float(criteria["q5_min_effect"]))
-        beats_mixture = ("mixture" in families and _sig(
-            q5["comparisons"].get(f"{best_overall}_vs_D1_cross_pearson_mixture", {}), 1, criteria))
-        q5.update({"best_hybrid": best_overall, "beats_D1_macro": bool(beats_macro),
-                   "beats_D1_mixture": bool(beats_mixture)})
-        q5["verdict"] = "hybrid_exceeds_MDN" if beats_macro else "MDN_remains_best"
+    if hybrid_methods and "D1" in methods:
+        comparisons = {}
+        for method in hybrid_methods:
+            comparisons[f"{method}_vs_D1_cross_pearson_macro"] = compare(
+                method, "D1", "cross_pearson", "macro")
+            comparisons[f"{method}_vs_D1_cross_nrmse_macro"] = compare(
+                method, "D1", "cross_nrmse", "macro")
+            if "mixture" in families:
+                comparisons[f"{method}_vs_D1_cross_pearson_mixture"] = compare(
+                    method, "D1", "cross_pearson", "mixture")
+        q5["comparisons"] = _holm_block(comparisons)
+        winners = []
+        for method in hybrid_methods:
+            key = f"{method}_vs_D1_cross_pearson_macro"
+            significant = (_sig(q5["comparisons"].get(key, {}), 1, criteria)
+                           and q5["comparisons"][key]["mean_diff"] > float(criteria["q5_min_effect"]))
+            if significant:
+                winners.append(method)
+        q5.update({"best_hybrid": best_overall, "hybrids_tested": hybrid_methods,
+                   "winners_vs_D1": winners,
+                   "diagnostic_best_hybrid_by_test_macro": best_overall})
+        q5["verdict"] = "hybrid_exceeds_MDN" if winners else "MDN_remains_best"
 
     # ---------------- Q6: attribution ----------------
     q6: Dict[str, Any] = {"comparisons": {}, "efficiency": {}, "anchors": {}}
@@ -395,6 +415,12 @@ def analyze(cfg: Mapping[str, Any], write: bool = True) -> Dict[str, Any]:
         "failures": failures,
         "regions": aggregated_doc.get("regions", {}),
         "methods_available": methods,
+        "matrix_completion": {
+            "expected_runs": expected_runs,
+            "completed_runs": completed_runs,
+            "complete": bool(matrix_complete),
+            "allow_partial": bool(allow_partial),
+        },
     }
     if write:
         write_json(result_root / "analysis.json", analysis)

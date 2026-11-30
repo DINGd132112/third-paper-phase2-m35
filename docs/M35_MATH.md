@@ -96,7 +96,7 @@ $$
 
 $$
 \phi_{\mathrm{MDN}}(c)=\Big[\{\pi_k\}_{k},\{\mu_k\}_{k},\{\log\varsigma_k\}_{k},
-\mathcal H(\pi),\ \bar\mu,\ \bar\varsigma,\ \{\mu_k-\mu_l\}_{k<l},\ \max_k\log\varsigma_k-\min_k\log\varsigma_k\Big],
+\mathcal H(\pi),\ \bar\mu,\ \bar\varsigma,\ \{|\mu_k-\mu_l|\}_{k<l},\ \max_k\log\varsigma_k-\min_k\log\varsigma_k\Big],
 $$
 其中 $\mathcal H(\pi)=-\sum_k\pi_k\log\pi_k$，$\bar\mu=\sum_k\pi_k\mu_k$，
 $\bar\varsigma=\sqrt{\sum_k\pi_k(\varsigma_k^2+\mu_k^2)-\bar\mu^2}$（混合总标准差）。
@@ -175,9 +175,13 @@ $y$ 即近似 $p(y\mid c)$ 的样本。**该采样只用于分布指标，不用
 - 采样版：$\widehat{\mathrm{CRPS}}=\frac1m\sum_i|x_i-y|-\frac{1}{2m^2}\sum_{i,j}|x_i-x_j|$（生产配置 $m=64$）。
   对 MDN 闭式实现，做单元测试：采样估计在 $m\to\infty$ 时收敛到闭式（$m=4096$ 时误差 <0.02）；
   有限 $m$ 的采样偏差在报告中量化（同一估计器用于所有臂，配对比较中偏差基本抵消）。
+  **偏差方向与量级（独立复核实测，N(0,1) 目标、$m=64$、$M=100$ 步）**：$\widehat{\mathrm{CRPS}}$
+  向上偏约 **+0.008（+3.4%）**；该偏差对所有臂同号同量级，故只影响分布指标的绝对值，不影响配对比较。
+  报告分布指标的绝对水平时须注明"PF 采样估计（$m=64$）"并引用此偏差量级。
 - 校准：PICP@90 = $\Pr\{y\in[\hat q_{0.05},\hat q_{0.95}]\}$。跨臂主报告使用 PF 采样分位数（同一估计器）；
-  解析 MDN 臂额外报告精确分位数的 PICP 与 PIT KS 作为诊断（采样分位数的有限样本覆盖率会略低于 90%，
-  报告披露该偏差，不能把它解释为模型不确定性校准差异）。
+  该估计器在 $m=64$ 下的期望覆盖率约 **0.8745（低于名义 0.90）**，解析 MDN 臂额外报告精确分位数的
+  PICP 与 PIT KS 作为诊断（`picp90_closed`/`pit_ks`）；报告披露该有限样本偏差，不能把它解释为
+  模型不确定性校准差异。
 
 ### 7.4 Score/Jacobian 指标
 

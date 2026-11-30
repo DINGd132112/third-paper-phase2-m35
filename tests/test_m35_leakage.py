@@ -108,6 +108,34 @@ def test_teacher_is_copied_before_mutating_ablations() -> None:
     assert "anchor_copy = copy.deepcopy(teacher)" in source
 
 
+def test_runner_level_teacher_isolation(data, tmp_path) -> None:
+    """Behavioural runner test: running E and A2 must not modify the saved D0 teacher checkpoint."""
+    from sadiff.config import deep_merge
+    from sadiff.experiments.m35_configs import apply_smoke_overrides
+    from sadiff.experiments.m35_runner import M35Runner
+
+    cfg, splits, teacher_fixture, device, dtype = data
+    cfg = apply_smoke_overrides(cfg)
+    cfg = deep_merge(cfg, {
+        "run": {"seeds": [0], "device": "cpu", "dtype": "float64",
+                "reports_dir": str(tmp_path / "reports")},
+        "data": {"family": "gaussian", "families": ["gaussian"]},
+        "m35": {"run_root": str(tmp_path / "runs"), "seeds": [0], "lambda_j": 0.03,
+                "anchor": {"joint_finetune_steps": 5}},
+        "teacher": {"steps": 8, "eval_every": 4, "n_eval_batches": 2},
+        "diffusion": {"steps": 8, "eval_every": 4, "n_eval_batches": 2},
+    })
+    runner = M35Runner(cfg, device=device, dtype=dtype, resume=True, force=False, smoke=True)
+    first = runner.run(methods=["D0"], dgps=["gaussian"], seeds=[0])
+    assert first["completed"] + first["skipped"] == 1
+    d0_path = runner.run_dir("D0", "gaussian", 0) / "checkpoint.pt"
+    before = d0_path.read_bytes()
+    second = runner.run(methods=["E", "A2"], dgps=["gaussian"], seeds=[0])
+    assert second["completed"] == 2, second
+    after = d0_path.read_bytes()
+    assert before == after, "A2 training must not modify the D0 teacher checkpoint"
+
+
 @pytest.fixture()
 def data(m35_data, m35_teacher):
     return (m35_data["cfg"], m35_data["splits"], m35_teacher, m35_data["device"], m35_data["dtype"])

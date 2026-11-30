@@ -112,3 +112,64 @@
 - 未读取/未使用正式 M3.5 Test 指标数值作为结论依据；正式矩阵未完成，`aggregated.json/analysis.json/paired_tests.json` 尚不存在，故未端到端运行 `reaggregate_m35.py/analyze_m35.py`（避免在正式结果目录写入）；改用 `aggregate(..., write=False)` 验证聚合器行为。
 - 未重训任何模型、未运行消融；A_wide 参数匹配结论来自独立构造模型计数（CPU），与代码路径一致。
 - 仅在 `reviews/M35_protocol_review.md` 写入本文件；未改动任何源码/配置/测试/已有实验记录。
+
+---
+
+# Re-review (v1.1, commit `e7e069d`)
+
+**方式**：只读复核修复 commit `e7e069d`（父 `1331820`）；未修改源码/配置/测试，仅追加本节。正式矩阵已从干净状态重跑（复核时仅 D0/A gaussian s0 完成、B running；`reports/results/m35/` 为空）。未使用任何正式 Test 指标数值。
+
+## 6.1 结论
+
+**PASS-WITH-MINOR（6 个阻断项全部 RESOLVED）**
+
+`pytest`：**146 passed in 13.87s**（0 failed）。5 个指定回归测试单独通过（1.30s）。保留的 minor 项中，**H01 的 stale 校验只做了一半**（见 R01）与**分析脚本可在矩阵未完成时写出正式 analysis.json**（R05）建议在最终 sign-off 前修；其余为记录/文档/默认值小项，不影响当前正式重跑。
+
+## 6.2 阻断项闭环（逐项证据）
+
+| ID | 状态 | 验证证据 |
+|---|---|---|
+| B01 A_wide | **RESOLVED** | `m35_registry.py:42-48` 细网格（64…152/160…320）+ 小目标低宽度网格；`m35_runner.py:418-438` 计算 `gap` 并在 `gap > 0.05` 时直接 `RuntimeError`（硬校验，:423-427）。生产配置（configs/m35.yaml）独立复算：F trainable=23737，选中 **width=136, params=23297, gap=−1.85%**（≤5%，且≠A 的 128）；宽度 140 实为 +3.35%。`test_m35_protocol.py::test_parameter_matched_control` 通过（断言 gap≤5% 且 width≠128）。⚠ 与 lead 描述的"width=140/gap≈1.4%"不一致，实际为 136/−1.85%（不影响合规性，请以实测为准）；`configs/m35.yaml` 的 `wide.tolerance: 0.05` **未被代码读取**（runner 用常量 `PARAM_MATCH_TOLERANCE`），见 R08。 |
+| B02 Q1 门槛 | **RESOLVED** | `m35_analysis.py:217-247`：`_holm_block` 后 `beat_a/beat_c`；`mixture_gain=(A_nrmse−E_nrmse)/A_nrmse` 与 `q1_mixture_nrmse_improvement=0.20` 比较；`crps_ok=(E−A crps 的 ci_low)/A_crps > −0.05`；`cost_ratio=_cost_ratio(E)`（`total_train_time_sec`，含 teacher 时间）≤3.0；五项全满足才 `supported_anchor`。阈值来自 `configs/m35.yaml::m35.stats.criteria`（`_criteria`，:68-71）。 |
+| B03 Q2 门槛 | **RESOLVED** | `m35_analysis.py:265-284`：`features_required` = F 显著>B3 且 B3 相对 A 不显著提升（与 v1.1 附录 §9 Q2(iii) 一致）；`capacity_controlled` 由 A_wide vs A 显著性取反，且**已进入 verdict**（:281）；A_wide 缺失时标 `pending` 而非 supported（:278-280）。 |
+| B04 Q3 规则 | **RESOLVED** | `m35_analysis.py:298-311`：`better_a` = G 显著改善 score_rmse 或 cross-Pearson；`better_d1` = G 显著优于 D1；只有 `better_a and better_d1` 才 `supported_distillation`，否则 `efficiency_or_fit_gain_only`（G≈D1 或更差 → 效率/拟合标签）。Student–Teacher 诊断已实现：`evaluate_hybrid.py:33-82` 新增 `score_gap()`，runner 仅对 G 传 `reference_score_model=NoisyMDNScore(teacher)`（`m35_runner.py:409-413`），经 `test_metrics.score_gap` → aggregation `score_gap_rmse/nrmse` → analysis Q3 报告（:304-305）。 |
+| B05 Holm/min_n | **RESOLVED** | `m35_analysis.py:74-94`：`_holm_block` 对每个 Q 比较块做 Holm，`_sig` 要求 `p_holm<alpha`、`n≥min_n(=8)`、CI 方向一致；`configs/m35.yaml:41-53` 显式 `stats.alpha/min_n/criteria`。`test_analysis_gate_uses_holm_and_min_n` 通过。`_convergence` 也改为 `hashlib` 固定种子（:137）。 |
+| B06 聚合崩溃 | **RESOLVED** | 只读复现：正式矩阵仅有 2 个 completed run 时 `aggregate(cfg, write=False)` 正常返回 `rows=570, failures=568`（无异常）。`m35_aggregation.py:203-238` 统一 `_completed()` 过滤 + `_finite()` 检查 None/NaN；`failures` 全量入表（:343）；teacher 时间按 (family,seed) 从 D0 合并（:258-269）；bootstrap 改用 `stable_seed`（sha256，:68-71,233）→ 跨进程可复现。 |
+| H01 provenance/resume | **部分 RESOLVED（保留 R01）** | checkpoint 已含 `config_sha256/git_commit/git_dirty`（实测 D0/A gaussian s0 checkpoint keys；`m35_runner.py:182-188,305-308`）；`run_status` 含 config_sha/git；`run_manifest(.smoke)` 含 config sha/git（:580）；A2/B2 已用 `copy.deepcopy(teacher)`（:403,456）并有回归测试。**但 `_is_done`（:148-162）只比较 checkpoint 内的 hash 与 status 内的 hash，二者都是当次运行写入，配置改变后仍相等 → 不会识别"当前配置已变"的 stale run；git commit 也未与当前 HEAD 比较**。当前重跑用已提交 config（`e7e069d`），无实际污染；但"resume 不得静默复用 stale run"的保证仍不完整。 |
+
+## 6.3 其余修复抽查（RESOLVED/部分）
+
+- **H02 效率记录**：D0 新记录 `budget.updates=2000`（teacher steps）、`teacher_train_time_sec/total_train_time_sec` 已写入（实测 D0 gaussian s0）；A 记录 `updates=3000`；A2 用 `joint_finetune_steps`、H_init_only=0（`m35_runner.py:241-272`）；aggregation 合并 D0 teacher 时间（:258-269）。残余 minor：D0/A0 `params_trainable=0`（冻结部署语义，见 R10）。
+- **H03 β**：v1.1 附录 §12 变更记录明确"β 固定 1.0、不做 Val 选择；G_β 仅敏感性消融"（`configs/m35.yaml:22-25` + 附录 v1.1 item 3）——按变更控制升版解决；Student–Teacher gap 已实现（见 B04）。
+- **H04 失败记录**：teacher 失败现在写 `error.log`+`run_status.json`（`m35_runner.py:505-516`）；CLI 有失败时 `return 1`（`scripts/run_m35.py` diff）；manifest 区分 `run_manifest_smoke.json`；`git show` 见 :61-66。
+- **H05 API 默认值**：`evaluate_hybrid.py:91,95`、`evaluate_jacobian.py:21,25`、`evaluate_score.py:21,25` 已改为 `split="val", allow_test=False`——**但 `evaluate_distribution.py:135,138,222,225` 的 `distribution_metrics/region_metrics` 仍默认 `split="test", allow_test=True`**（R02）。
+- **H06 init-only 诊断**：`EXTRA_KEYS` 增加 `initial_val_dsm` 等（`m35_aggregation.py:43-47,129-132`），analysis Q4 读取（`m35_analysis.py:329`）。
+- **H07 analysis 确定性**：`_compare` 由 aggregation 统一实现并使用 `stable_seed`；`_convergence` 用 hashlib（R01 之外已消除 Python hash 随机化）。
+- **M35-M1 共享 teacher 污染（math review 追加）**：A2（:456）、B2（:403）deepcopy；E/F/G/H 只读 teacher 或复制权重；回归测试 `test_joint_finetune_uses_private_anchor_copy`、`test_teacher_is_copied_before_mutating_ablations` 通过（后者是 grep 式源码检查，见 R09）。
+- **数据隔离再验证**：mask 改为**每 (family, seed)** 计算（`m35_runner.py:175-178`，与 M3 `m3.py:314-317` 一致）；新增 `test_new_m35_trainers_never_sample_test` 覆盖 E/F/G/H/A2/B2/B3/H_* 训练路径（通过）；smoke 独立目录 `artifacts/m35_smoke_runs`、`artifacts/m35_smoke_reports`（config 内 `m35.smoke=true`；正式 `artifacts/m35_runs` 与 `reports/results/m35` 干净）。M0–M3 冻结代码（`evaluate.py`、`splits.py`、`trainers/*.py`）未被 v1.1 修改（`git show --stat e7e069d` 不含这些文件）。
+- **分布指标公平性（额外修复）**：`evaluate_distribution.py:140-210` 改为 **所有 arm 共用同一 PF-ODE 采样 CRPS/PICP 估计器**（解析 MDN 额外保留 `crps_closed/picp90_closed/nll/pit_ks` 诊断），消除 MDN 闭式 vs 采样的口径混杂。
+
+## 6.4 仍需处理（minor，不影响当前重跑）
+
+| ID | 严重度 | 位置 | 问题/证据 | 建议 |
+|---|---|---|---|---|
+| R01 | 中 | `m35_runner.py:148-162` | `_is_done` 比较 checkpoint-vs-status hash（均为当次写入），**未与当前 `_config_hash(family_cfg)` 比较**，也未比较 git commit；配置变更后重复命令仍会静默 skip stale run（无语义测试覆盖）。H01 的"config-hash mismatch"声明仅部分成立 | `_is_done(..., expected_sha)` 传入当前 hash 比较；比较 git commit；不一致时 `failed/skipped_stale` 并默认重跑；补单测 |
+| R02 | 中 | `evaluate_distribution.py:135,138,222,225` | `distribution_metrics`/`region_metrics` 仍默认 `split="test", allow_test=True`（其它 wrapper 已安全）；runner 显式传参时无泄漏，但违反"只有最终评价显式 allow_test"的纪律 | 默认改 `split="val", allow_test=False`，runner 显式传；测试断言默认拒绝 Test |
+| R03 | 中 | `m35_aggregation.py:91-92` | detection 指标映射错误：`test_metrics.jacobian.detection` 的键是 `auroc/auprc`（`metrics.py::auroc_auprc`），而 HEADLINE 用 `detection_auroc/detection_auprc` 且 `key in jac["detection"]` 永不命中 → `per_run.csv/aggregated.json` 缺 dependency AUROC/AUPRC（附录 §7.3 要求报告，虽为次要指标） | 显式映射 `detection_auroc→detection.auroc`、`detection_auprc→detection.auprc` |
+| R04 | 中 | `m35_analysis.py:183-201` | Q5 的 BestHybrid 仍由 **Test macro cross-Pearson 均值**选出，附录 v1.1 未定义选择规则（M02 原始问题保留）；后续在同一 Test 上比较 D1 有 selection bias | 在附录预注册 BestHybrid 选择规则（固定方法或 Val 指标），或明确报告为 post-hoc 并只作描述、不据此宣称超过 D1 |
+| R05 | 中 | `scripts/reaggregate_m35.py` / `m35_analysis.py` | 无"矩阵完成度"门槛：聚合 dry-run 在仅 2/570 completed 时也返回 570 rows/568 failures；若此刻运行 `reaggregate_m35.py` 会写入部分矩阵的 `analysis.json/analysis_tables.md`（Q 判定虽受 min_n≥8 抑制，但可被误当正式证据） | analysis 前断言每个 (method,family) 完成数或全部预期 run 状态，否则拒绝写正式输出（或写带 `matrix_incomplete=true` 的隔离文件）；记录 matrix completion hash |
+| R06 | 低 | `m35_runner.py:298-301` | run 目录 `git_commit.txt` 仍只有 commit/branch/dirty，**无 dirty 路径列表**；checkpoint 有 `git_dirty` 但无路径（M0–M3 §5 要求），M05 仅部分解决 | 写 `manifest.json`（`git_state` 全字段含 dirty_paths、environment） |
+| R07 | 低 | `scripts/run_m35.py:36-38` | 仍无字面 `--resume`（默认开、提供 `--no-resume`），附录 v1.1 §10 仍写 `--resume/--force`（L01 保留） | 增 `--resume/--no-resume` 互斥或改附录措辞 |
+| R08 | 低 | `configs/m35.yaml:31` + `m35_runner.py:74,437` | `m35.wide.tolerance: 0.05` 未被读取（runner 硬编码常量），配置与代码可能漂移；A_wide extra 键名仍为 `attention_width`（应为 hidden_width） | 从 config 读 tolerance；改键名 |
+| R09 | 低 | `tests/test_m35_leakage.py:104-111`、`test_anchor_residual.py:137` | `test_teacher_is_copied_before_mutating_ablations` / `test_runner_copies_teacher_for_mutating_ablations` 为**源码字符串 grep**（`copy.deepcopy(teacher)` 计数），不会发现 runner 实际把共享 teacher 传入 A2/B2 的回归（代码当前正确，仅测试偏弱） | 用 `m35_runner._execute` 或构造 runner 的集成测试断言 D0 teacher state 在 A2/B2 后不变 |
+| R10 | 低 | `efficiency.json`（D0/A0） | `params_trainable=0`（`NoisyMDNScore.freeze` 的部署语义），与"训练时 19468 可训练参数"不同；Q6 效率表可能误读 | 在 efficiency 中额外记录 `params_trainable_at_train` |
+| R11 | 低 | `evaluate_distribution.py:266` | 区域指标噪声仍用自有 `default_rng(eval_seed+7*target+level)`，与冻结 `fixed_noise` 公式不同（M07 残余；仅分析用、同模型间公平） | 复用 `fixed_noise` |
+
+## 6.5 更正与确认
+
+- **A_wide 实测**：生产配置实际选中 `width=136, params=23297, gap=−1.85%`（不是消息中的 width=140/gap≈1.4%；140 对应 +3.35%）。仍满足附录 ±5% 与"≠A"要求，`test_parameter_matched_control` 通过。
+- `pytest` 总数与消息一致：**146 passed**（13.87s）。
+- v1.1 commit 未修改 M0–M3 冻结协议/评价代码与历史结果；`git status` 仅 `?? phase2/reports/logs/m35.log`（正式重跑日志，artifacts 已 gitignore）。
+- 正式重跑从干净状态开始：`artifacts/m35_runs` 仅新 run（D0/A completed，B running），smoke 完全隔离在 `artifacts/m35_smoke_*`，`reports/results/m35/` 为空；未发现修复前的正式 Test 证据残留。
+
+**最终 verdict：PASS-WITH-MINOR**（6 个阻断项全部闭环；R01/R05 建议在最终 sign-off 前处理，其余 minor 可随报告修订）。
