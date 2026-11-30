@@ -1,0 +1,1513 @@
+{
+  "stage": "ablations",
+  "completed": 300,
+  "failed": 0,
+  "skipped": 0,
+  "completed_runs": [
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 0
+    },
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 1
+    },
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 2
+    },
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 3
+    },
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 4
+    },
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 5
+    },
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 6
+    },
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 7
+    },
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 8
+    },
+    {
+      "method": "A0",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "A2",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "A_wide",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "B2",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "B3",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "G_beta_10",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "H_random",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "H_init_only",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "H_frozen",
+      "family": "gaussian",
+      "seed": 9
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 0
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 1
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 2
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 3
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 4
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 5
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 6
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 7
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 8
+    },
+    {
+      "method": "A0",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "A2",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "A_wide",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "B2",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "B3",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "G_beta_10",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "H_random",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "H_init_only",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "H_frozen",
+      "family": "mixture",
+      "seed": 9
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 0
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 1
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 2
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 3
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 4
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 5
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 6
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 7
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 8
+    },
+    {
+      "method": "A0",
+      "family": "student_t",
+      "seed": 9
+    },
+    {
+      "method": "A2",
+      "family": "student_t",
+      "seed": 9
+    },
+    {
+      "method": "A_wide",
+      "family": "student_t",
+      "seed": 9
+    },
+    {
+      "method": "B2",
+      "family": "student_t",
+      "seed": 9
+    },
+    {
+      "method": "B3",
+      "family": "student_t",
+      "seed": 9
+    },
+    {
+      "method": "G_beta_0.1",
+      "family": "student_t",
+      "seed": 9
+    },
+    {
+      "method": "G_beta_10",
+      "family": "student_t",
+      "seed": 9
+    },
+    {
+      "method": "H_random",
+      "family": "student_t",
+      "seed": 9
+    },
+    {
+      "method": "H_init_only",
+      "family": "student_t",
+      "seed": 9
+    },
+    {
+      "method": "H_frozen",
+      "family": "student_t",
+      "seed": 9
+    }
+  ],
+  "failed_runs": [],
+  "skipped_runs": [],
+  "config_sha256": "a1355b788681d301a1511d3da365f5697cb96253fa2dfa88141bd2ea13db36ac",
+  "git_commit": "c34fd3dad7bfc503c7467c85ca54bae169e6ae7b",
+  "finished_at": 1796019941.160897
+}

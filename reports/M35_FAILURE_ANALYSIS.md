@@ -19,10 +19,10 @@
 
 ### 1.2 消融/控制矩阵（10 方法 × 3 DGP × 10 seeds = 300 runs）
 
-- 失败 run：见 `reports/results/m35/failures.json` 与 `artifacts/m35_runs/<method>/<dgp>/s<seed>/error.log`。
+- **失败 run：0**（570/570 全部 `status=completed`；`reports/results/m35/failures.json` 为空数组）。
 - 失败 run 一律保留在聚合的 `failures.json` 中，不删除；配对统计自动使用可用 n 并在结果表报告 n。
-- 已知可能失败模式（若出现，按 run 记录）：A2 需要 E 的 checkpoint（E 缺失时显式失败，不静默跳过）；
-  A_wide 参数匹配超过 ±5% 时显式报错（不允许退化为 A）。
+- 已知可能失败模式（本阶段未触发，但已实现为显式失败而非静默跳过）：A2 需要 E 的 checkpoint
+  （E 缺失时显式失败）；A_wide 参数匹配超过 ±5% 时显式报错（不允许退化为 A）。
 
 ## 2. 预注册判定与负结果（科学结论）
 
@@ -31,10 +31,10 @@
 | 判定 | 预注册门槛 | 实际结果（Test，10 seeds） | 结论 |
 |---|---|---|---|
 | Q1 E 作为有效 Anchor | E>A 且 E>C（Holm p<0.05、n≥8、CI 方向）；mixture cross-NRMSE 改善 ≥20%；CRPS 相对 A 的 95% CI 上界 < +5%；成本 ≤3× | E>A/+0.152、E>C/+0.148 显著；mixture NRMSE 改善 **12.2% < 20%**；CRPS 显著优于 A（上界 −0.034 < +5%）；成本 2.19× ≤3× | **不满足**（`improves_diffusion_only`） |
-| Q2 F 特征融合 | F>A 显著；mixture 成立；B3 相对 F 显著退化且 B3 相对 A 不再提升；A_wide 相对 A 无显著提升 | F>A 显著（+0.047；mixture +0.097）；B3/A_wide 结果见消融报告 | 见消融报告 |
-| Q3 G 蒸馏 | G 需同时显著优于 A 与 D1，才可声称表达能力提升；否则限定为效率/拟合收益 | G>A 显著（+0.097）；G vs D1：−0.065（Holm 显著更差） | **仅效率/拟合收益** |
-| Q4 H 初始化 | H vs H_random 最终指标显著提升；否则限定为训练效率优化 | 见消融报告 | 见消融报告 |
-| Q5 融合超过 MDN | 任一融合模型 vs D1 在 Holm 校正下显著正向 | E/F/G/H 均未显著超过 D1（E −0.009，n.s.） | **MDN 仍最佳**（情形 E 的一部分） |
+| Q2 F 特征融合 | F>A 显著；mixture 成立；B3 相对 F 显著退化且 B3 相对 A 不再提升；A_wide 相对 A 无显著提升 | F>A 显著（+0.047；mixture +0.097）；B3 vs A **+0.031 显著**（B3 未退化到 A 水平）、F vs B3 ns；A_wide vs A +0.002 ns | **仅 `improves_diffusion_only`**（容量控制通过、特征信息真实，但预注册的"B3 退化"门槛不满足） |
+| Q3 G 蒸馏 | G 需同时显著优于 A 与 D1，才可声称表达能力提升；否则限定为效率/拟合收益 | G>A 显著（+0.097）；G vs D1：−0.065（Holm 显著更差）；β↑ 使 gap 0.148→0.099→0.083 但 β=10 仍低于 D1 | **仅效率/拟合收益** |
+| Q4 H 初始化 | H vs H_random 最终指标显著提升；否则限定为训练效率优化 | H vs H_random macro crossP **+0.021（Holm p=0.049 显著）**；Score/CRPS/NRMSE ns；收敛未加快（p=0.75）；H_frozen 优于 H（mixture +0.129，p=0.043） | **弱支持 `supported_initialization`**（仅单一指标显著） |
+| Q5 融合超过 MDN | 任一融合模型 vs D1 在 Holm 校正下显著正向 | E/F/G/H 均未显著超过 D1；E macro −0.009（Holm p=0.047 显著更差）、mixture ns | **MDN 仍最佳**（情形 E） |
 
 **负结果可信性证据**（不是实现 bug 的论证）：
 
@@ -69,8 +69,9 @@
   0.224 vs E 0.524 / D1 0.526。
 - 说明：**把 MDN 分布特征喂给 score 网络**能改善学习，但网络没有像 E 那样直接继承 anchor 的
   Jacobian 结构；特征信息需要重新被网络"学进"score 函数，效率低于直接相加。
-- B3（去掉原始条件）与 A_wide（容量控制）的结果见消融报告；若 B3 显著退化则说明原始条件仍必要，
-  若 A_wide 无增益则排除"纯容量"解释。
+- B3（去掉原始条件）仍显著优于 A（+0.031，Holm p=0.016），且 F vs B3 不显著 → **MDN 特征自身携带信息，
+  原始 c 的边际贡献不显著**；A_wide（容量匹配）vs A 无显著差异（+0.002，ns）→ 排除纯容量解释。
+  预注册的"B3 应退化到 A 水平"门槛未满足，故 Q2 只能判为 `improves_diffusion_only`。
 
 ### 3.3 G（Score Distillation）：学生趋近 Teacher，但未超越 MDN
 
@@ -78,13 +79,15 @@
   mixture crossP 0.377 vs D1 0.526。
 - 结论：蒸馏把 Student 拉向 Teacher，但 Student 的 mixture 敏感性只恢复到 Teacher 的约 72%，
   没有形成超越 Teacher 的表达能力；按协议只能定位为**训练/拟合收益**，不能声称敏感性学习创新。
-- β 消融（0.1/10）见消融报告；若高 β 更接近 Teacher 但最终指标不升，则进一步支持"复制而非提升"。
+- β 消融（0.1/1/10）：macro crossP 0.681/0.747/0.762，Student–Teacher gap 0.148/0.099/0.083；
+  β 越大越像 Teacher 且指标单调改善，但 β=10 仍低于 D1 → 进一步支持"复制而非提升"。
 
 ### 3.4 H（MDN Initialization）：初始化收益有限
 
-- H>A 的宏平均 crossP +0.021，但 Holm 校正后不显著（p_holm=0.22）；mixture 上无显著改善。
-- 结论：在本预算下，迁移 MDN 编码器初始化**没有**带来稳定的最终性能收益；即使收敛更快，
-  也只能定位为训练效率优化（Q4 判定以消融报告为准）。
+- Q4 判定为 `supported_initialization`，但证据弱：H vs H_random 只有 macro cross-Pearson 显著
+  （+0.021，Holm p=0.049），Score/CRPS/NRMSE 均 ns，且收敛未加快（median +83 steps）；
+  H_frozen 反而优于 H（mixture +0.129，Holm p=0.043）→ 迁移表示应保持、不宜微调。
+  因此初始化只能作为辅助技巧，不能作为核心创新。
 
 ### 3.5 A/B/C（扩散基线）：高阶依赖仍是根本瓶颈
 

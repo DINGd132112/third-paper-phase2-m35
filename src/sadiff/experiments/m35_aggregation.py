@@ -282,6 +282,9 @@ def aggregate(cfg: Mapping[str, Any], methods: Optional[Sequence[str]] = None,
     for key in HEADLINE_METRICS + EFFICIENCY_METRICS:
         if any(key in row for row in rows):
             metric_keys.append(key)
+    for key in list(EXTRA_KEYS) + ["transferred_params", "transfer_ratio"]:
+        if any(key in row for row in rows):
+            metric_keys.append(key)
     metric_keys += [key for key in ("final_val_dsm", "steps_to_90pct_val_dsm")
                     if any(key in row for row in rows)]
     metric_keys = list(dict.fromkeys(metric_keys))

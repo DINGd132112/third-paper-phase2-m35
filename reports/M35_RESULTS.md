@@ -14,11 +14,14 @@
    （cross-Pearson 0.524 vs D1 0.526，配对差 -0.002 ns）。
 2. **但 E 未达到预注册的"有效 Anchor"门槛**：mixture cross-NRMSE 相对 A 仅改善 **12.2%**（门槛 20%），
    因此 Q1 判定为 `improves_diffusion_only`（改善 Diffusion，未证明可作为完整替代）；
-   且 E 的 CRPS（0.505 vs D1 0.476）与 score RMSE（0.119 vs 0.114）仍差于 MDN。
+   且 E 的 CRPS（0.505 vs D1 0.476）与 score RMSE（0.119 vs 0.114）仍显著差于 MDN。
 3. **MDN-conditioned Diffusion（F）、Score Distillation（G）、MDN Initialization（H）**
    相对 A 有改善（F +0.047、G +0.097、H +0.021 宏平均 cross-Pearson），但均显著差于 D1；
-   G 的改善集中在 mixture（+0.250）且更接近蒸馏 Teacher，需结合消融区分"效率/拟合收益"与表达能力提升。
+   G 的改善集中在 mixture（+0.250）且更接近蒸馏 Teacher，按预注册定位为"效率/拟合收益"而非表达能力提升；
+   F 的特征信息真实（B3 去原始条件仍显著优于 A），但不足以解决 Mixture；H 仅有小幅最终 cross-Pearson 收益
+   （Q4 = `supported_initialization`，无收敛加速）。
 4. **Best-Hybrid vs D1（Q5）**：在 Holm 校正下没有任何融合模型显著超过 Jacobian-aware MDN；
+   E 的 macro cross-Pearson 还**显著更差**（−0.0094，Holm p=0.047；mixture 无显著差异）。
    MDN 仍是最有效的敏感性学习模型（D1 宏平均 cross-Pearson 0.812、NRMSE 0.554、AUROC 1.000）。
 5. 计算成本：E 的训练成本约为 A 的 **2.2×**（含 D0 Teacher 训练），F 2.2×、G 2.3×、H 2.0×；
    E 的 FLOPs/样本约为 A 的 1.93×（含冻结 anchor 前向），G/F 等见 §6。
@@ -127,22 +130,24 @@ E 在尾部型依赖上恢复不如 mixture 充分（anchor 的 Student-t 尾部
 
 | 比较 | 指标 | 均值差 | 95% CI | p_holm | n | dz |
 |---|---|---:|---|---:|---:|---:|
-| E vs A | cross-Pearson (macro) | +0.1524 | [+0.1453,+0.1589] | 0.012* | 10 | +13.3 |
-| E vs A | cross-NRMSE (macro) | −0.1294 | [−0.1525,−0.1032] | 0.012* | 10 | −3.05 |
-| E vs C | cross-Pearson (macro) | +0.1481 | [+0.1412,+0.1548] | 0.012* | 10 | +12.8 |
-| E vs D1 | cross-Pearson (macro) | −0.0094 | [−0.0145,−0.0037] | 0.125 (ns) | 10 | −1.01 |
-| E vs D1 | cross-NRMSE (macro) | +0.0368 | [+0.0139,+0.0591] | 0.156 (ns) | 10 | +0.95 |
-| F vs A | cross-Pearson (macro) | +0.0468 | [+0.0379,+0.0559] | 0.012* | 10 | +3.07 |
-| F vs D1 | cross-Pearson (macro) | −0.1150 | [−0.1310,−0.0991] | 0.012* | 10 | −4.24 |
+| E vs A | cross-Pearson (macro) | +0.1524 | [+0.1453,+0.1589] | 0.014* | 10 | +13.3 |
+| E vs A | cross-NRMSE (macro) | −0.1294 | [−0.1525,−0.1032] | 0.014* | 10 | −3.05 |
+| E vs C | cross-Pearson (macro) | +0.1481 | [+0.1412,+0.1548] | 0.014* | 10 | +12.8 |
+| E vs D1 | cross-Pearson (macro) | −0.0094 | [−0.0145,−0.0037] | 0.047*（显著更差） | 10 | −1.01 |
+| E vs D1 | cross-NRMSE (macro) | +0.0368 | [+0.0139,+0.0591] | 0.047*（显著更差） | 10 | +0.95 |
+| E vs D1 | cross-Pearson (mixture) | −0.0015 | [−0.0151,+0.0116] | 0.838 (ns) | 10 | −0.07 |
+| F vs A | cross-Pearson (macro) | +0.0468 | [+0.0379,+0.0559] | 0.016* | 10 | +3.07 |
+| F vs D1 | cross-Pearson (macro) | −0.1150 | [−0.1310,−0.0991] | 0.023* | 10 | −4.24 |
 | G vs A | cross-Pearson (macro) | +0.0972 | [+0.0864,+0.1086] | 0.012* | 10 | +5.14 |
-| G vs D1 | cross-Pearson (macro) | −0.0646 | [−0.0753,−0.0544] | 0.012* | 10 | −3.63 |
-| H vs A | cross-Pearson (macro) | +0.0210 | [+0.0056,+0.0357] | 0.223 (ns) | 10 | +0.82 |
+| G vs D1 | cross-Pearson (macro) | −0.0646 | [−0.0753,−0.0544] | 0.023* | 10 | −3.63 |
+| H vs H_random | cross-Pearson (macro) | +0.0213 | [+0.0079,+0.0374] | 0.049* | 10 | +0.98 |
 
-`*` = 在各自预注册 block 内 Holm 校正后 p<0.05（Q1/Q2/Q3/Q5 的 block 分别校正；表中给出 block 内
-Holm 值；`paired_tests.json` 含未校正 p 与原值）。完整表见 `report_tables.md` §3。
+`*` = 在各自预注册 block 内 Holm 校正后 p<0.05（Q1/Q2/Q3/Q5 的 block 分别校正；`paired_tests.json` 含
+未校正 p 与 aggregation-level Holm 值）。完整表见 `report_tables.md` §3 与 `paired_tests.csv`。
 
-**Q5 结论**：E/F/G/H 分别与 D1 做 Holm 校正比较，没有任何融合模型在宏平均或 mixture 上显著超过 D1
-（E 的两种指标 p_holm≥0.12），因此 **MDN 仍是最佳敏感性学习模型**（情形 E 的一部分）。
+**Q1/Q3/Q4/Q5 判定**：Q1 = `improves_diffusion_only`；Q3 = `efficiency_or_fit_gain_only`；
+Q4 = `supported_initialization`（仅 macro cross-Pearson 显著，其他指标 ns）；Q5 = `MDN_remains_best`
+（E/F/G/H 均未显著超过 D1；E macro 显著更差、mixture 无显著差异）。
 
 ## 5. 条件分布拟合与校准（PF-ODE 采样估计器）
 

@@ -43,7 +43,7 @@ phase2/
 │       ├── m35_runner.py                # 全矩阵运行、断点恢复、失败记录、run 记录
 │       ├── m35_aggregation.py           # 逐 run 表、mean±SD、宏平均、配对统计（置换检验/CI/Holm）
 │       └── m35_analysis.py              # Q1–Q6 判定、情形标签、效率/失败分析
-└── tests/ (新增 8 个 M3.5 测试文件；总计 146 passed)
+└── tests/ (新增 8 个 M3.5 测试文件；总计 148 passed)
 ```
 
 复用（未修改语义）：`data/`（DGP/划分/Oracle）、`models/mdn.py`、`models/score_net.py`、
@@ -132,7 +132,7 @@ BestHybrid vs D1 的逐族配对表、效率归因（参数/FLOPs/训练时间/c
 ```powershell
 cd D:\第三篇论文\phase2
 $env:PYTHONPATH = "src"
-python -m pytest tests -q -p no:cacheprovider        # 146 passed
+python -m pytest tests -q -p no:cacheprovider        # 148 passed
 python scripts/run_m35.py --smoke                    # 代码路径 smoke（不计入正式结果）
 python scripts/run_m35.py --stage main               # 9 主方法 x 3 DGP x 10 seeds
 python scripts/run_m35.py --stage ablations          # 全部消融/控制
@@ -180,7 +180,7 @@ python scripts/analyze_m35.py                        # 独立分析
 ## 9. 独立复核后的修复（v1.1，2026-11-30）
 
 两份独立复核（`reviews/M35_math_review.md`、`reviews/M35_protocol_review.md`）在正式矩阵生成前发现的问题
-及修复；修复后 `pytest` 为 146 passed，正式矩阵全量重跑（v1.1 之前的只有 smoke，无正式证据）：
+及修复；修复后 `pytest` 为 148 passed，正式矩阵全量重跑（v1.1 之前的只有 smoke，无正式证据）：
 
 | 复核项 | 修复 |
 |---|---|
@@ -200,5 +200,5 @@ python scripts/analyze_m35.py                        # 独立分析
 | M35-M3/M4 分布指标不可比 | 所有臂统一 PF-ODE 采样 CRPS/PICP（m=64，100 步）；解析臂另报闭式诊断；报告有限样本偏差 |
 | M35-M7 mask 缓存 | 每 (family, seed) 从 Val+Oracle 计算，不再跨 seed 缓存 |
 | M35-M8 文档数值 | MATH/协议与配置对齐（m=64、100 步、阈值、方法 ID） |
-| M35-M10 缺失测试 | 新增 PF-ODE 恢复测试、F φ-路径反事实、E 无偏性（后验加权 MC）、CRPS 估计器收敛、A2/B2 Teacher 隔离、A_wide 匹配、新 trainer Test 泄漏测试，共 146 tests |
+| M35-M10 缺失测试 | 新增 PF-ODE 恢复测试、F φ-路径反事实、E 无偏性（后验加权 MC）、CRPS 估计器收敛、A2/B2 Teacher 隔离、A_wide 匹配、新 trainer Test 泄漏测试，共 148 tests |
 | 协议引用未定义 ID | 协议 §9/§12 改为实际方法 ID（A0/A2/B2/B3/G_β/H_random/H_init_only/H_frozen） |
