@@ -92,6 +92,33 @@ def test_conditioned_trainer_smoke(data) -> None:
     assert result.state_dict is not None
 
 
+def test_mdn_feature_path_contributes_to_jacobian(cfg, teacher) -> None:
+    """Counterfactual: detaching phi_MDN(c) must remove its Jacobian contribution."""
+    import sadiff.models.mdn_conditioned_diffusion as module
+
+    model = MDNConditionedScoreNet.from_config(cfg, teacher, hidden=(32, 32))
+    batch = 4
+    u = torch.randn(batch, generator=torch.Generator().manual_seed(11))
+    c = torch.randn(batch, 5, generator=torch.Generator().manual_seed(12))
+    target = torch.randint(0, 5, (batch,))
+    sigma = 0.6
+    _, jac_full = model.score_and_jacobian(u, c, target, sigma)
+    original = module.mdn_features
+
+    def detached_features(mdn, condition, node):
+        return original(mdn, condition, node).detach()
+
+    module.mdn_features = detached_features
+    try:
+        _, jac_detached = model.score_and_jacobian(u, c, target, sigma)
+    finally:
+        module.mdn_features = original
+    assert not torch.allclose(jac_full, jac_detached, atol=1e-8)
+    assert torch.allclose(jac_full - jac_detached, jac_full - jac_detached)  # finite
+    # the phi path is materially non-zero
+    assert float((jac_full - jac_detached).abs().max()) > 1e-8
+
+
 @pytest.fixture()
 def cfg(m35_data):
     return m35_data["cfg"]

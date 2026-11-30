@@ -68,6 +68,10 @@ $$
 **无偏性**：$\mathbb E[r^\ast\mid u,c]=\mathbb E[-\varepsilon/\sigma\mid u,c]-s_{\mathrm{MDN},\sigma}
 =s^\ast(u;c)-s_{\mathrm{MDN},\sigma}$，故回归的单样本目标无偏（方差较大，训练时按 batch 平均）。
 
+**与 A 臂的可比性披露**：在 VP 参数化下 $\varepsilon=-s\sigma$，因此 $r^\ast=-\varepsilon/\sigma-s_{\mathrm{MDN},\sigma}$
+等价于在 **Score 空间**做残差 DSM；相对于 A 臂的 ε-空间未加权 DSM，这对应 $1/\sigma^2$ 加权的 Score 目标。
+E/A2 与 A 的对比必须在这一口径差异下解释（报告 §7 效率与逐 band 指标），不得把权重差异误读为结构收益。
+
 ### 3.2 Jacobian 分解
 
 $$
@@ -162,15 +166,18 @@ $$
 （校验：目标 $\mathcal N(0,1)$ 时 $s=-y$，$dy/d\sigma=0$，采样恒等；目标 $\delta_0$ 时 $s=-y/\sigma^2$，
 $dy/d\sigma=y/\sigma\Rightarrow y\propto\sigma$，正确。）
 采样：从 $\sigma_0=0.995$ 取 $y\sim\mathcal N(0,1)$（此时 $\alpha\approx0$，边际近似先验），
-按 $\sigma$ 递减（对数/线性网格，$M=200$ 步）Euler 积分到 $\sigma_{\min}=10^{-3}$；
+按 $\sigma$ **对数网格**递减（生产配置 $M=100$ 步；smoke 配置 20 步）Euler 积分到 $\sigma_{\min}=10^{-3}$；
 $y$ 即近似 $p(y\mid c)$ 的样本。**该采样只用于分布指标，不用于任何 NLL 或选择。**
+所有模型（含解析 MDN 臂）都用同一采样器、同样的 $m$ 与步数计算 CRPS/PICP，保证跨臂可比。
 
 ### 7.3 CRPS 的采样估计与校准
 
-- 采样版：$\widehat{\mathrm{CRPS}}=\frac1m\sum_i|x_i-y|-\frac{1}{2m^2}\sum_{i,j}|x_i-x_j|$（$m=64$）。
-  对 MDN 闭式实现，做单元测试：采样估计在 $m\to\infty$ 时收敛到闭式（$m=4096$ 时误差 <0.02）。
-- 校准：PICP@90 = $\Pr\{y\in[\hat q_{0.05},\hat q_{0.95}]\}$（解析 MDN 用精确分位数；
-  Score 模型用 PF 采样分位数），目标 0.90；PIT KS 仅对解析 MDN 计算。
+- 采样版：$\widehat{\mathrm{CRPS}}=\frac1m\sum_i|x_i-y|-\frac{1}{2m^2}\sum_{i,j}|x_i-x_j|$（生产配置 $m=64$）。
+  对 MDN 闭式实现，做单元测试：采样估计在 $m\to\infty$ 时收敛到闭式（$m=4096$ 时误差 <0.02）；
+  有限 $m$ 的采样偏差在报告中量化（同一估计器用于所有臂，配对比较中偏差基本抵消）。
+- 校准：PICP@90 = $\Pr\{y\in[\hat q_{0.05},\hat q_{0.95}]\}$。跨臂主报告使用 PF 采样分位数（同一估计器）；
+  解析 MDN 臂额外报告精确分位数的 PICP 与 PIT KS 作为诊断（采样分位数的有限样本覆盖率会略低于 90%，
+  报告披露该偏差，不能把它解释为模型不确定性校准差异）。
 
 ### 7.4 Score/Jacobian 指标
 

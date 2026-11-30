@@ -1,4 +1,4 @@
-# M3.5 协议附录（冻结 v1.0）：MDN-Diffusion 三种融合架构
+# M3.5 协议附录（冻结 v1.1）：MDN-Diffusion 三种融合架构
 
 > 本附录是 **M3.5 新阶段**的冻结协议。它**不修改** M0–M3 已冻结的协议（`PROTOCOL.md` v1.3）、数学定义、
 > 数据划分与评价口径；只规定本阶段新增的模型、实验矩阵、基线与判定规则。
@@ -52,16 +52,17 @@
 | G | MDN Score Distillation | $\mathcal L=\mathcal L_{\mathrm{DSM}}+\beta\|\!s_S-s_T\|^2$，Teacher=D0（stop-grad） |
 | H | MDN Initialization Diffusion | 兼容条件编码器从 D0 迁移初始化后训练 DSM |
 | A0 | MDN Anchor only | = D0 的模型，作为 E 的消融记录（独立 run 记录，不重复训练） |
-| A_wide | Parameter-matched Diffusion | 加宽 hidden 使参数量匹配 F/E 的 Diffusion 控制实验 |
-| A2 | E + Joint Fine-tuning | 从 A1(E) 出发联合微调 MDN+残差 500 步（消融） |
-| B2 | F + End-to-end | MDN 解冻联合训练（lr $1\times10^{-4}$，消融） |
+| A_wide | Parameter-matched Diffusion | 标准扩散加宽 hidden，使**可训练参数量匹配 F 的可训练扩散参数**（±5% 硬性要求）；E 的残差网络与 A 同构（无额外可训练容量），故 A 即 E 的容量对照，冻结 anchor 的成本单独计入 |
+| A2 | E + Joint Fine-tuning | 从 E（即 A1）checkpoint 出发联合微调 MDN+残差 500 步（消融；anchor 用 D0 的**深拷贝**，不污染 D0 Teacher） |
+| B2 | F + End-to-end | MDN 解冻联合训练（lr $1\times10^{-4}$，消融；MDN 用 D0 的**深拷贝**初始化，不污染 D0 Teacher） |
 | B3 | F w/o original condition | 移除原始 $c$ 输入、仅用 MDN 特征（消融） |
-| G_β∈{0.1,10} | Distillation β 消融 | 与主 G 相同流程，仅 β 不同 |
+| G_β∈{0.1,10} | Distillation β 消融 | 与主 G 相同流程，仅 β 不同（敏感性分析，不用于主实验选择） |
 | H_frozen | H with frozen encoder | 迁移编码器冻结，仅训练其余部分（消融） |
 
 - 每个方法**独立训练、独立记录**；A0 复用 D0 权重但独立记录与评价。
 - 所有需要 Teacher 的方法（C、D1、E、F、G、H、A2、B2、B3、G_β、H_frozen）使用**同一个** D0 Teacher
   （每 (family, seed) 一个，只使用 Train 拟合、Val 选择 checkpoint、从不接触 Test）。
+  **A2/B2 在各自的私有深拷贝上解冻训练**，D0 Teacher 在所有方法运行期间保持冻结且权重不变。
 - Oracle 只用于 B 臂与评价真值；不得用于任何 Non-Oracle 方法的目标、选择或初始化。
 
 ## 3. 方法数学（摘要；推导见 M35_MATH.md）
@@ -72,8 +73,9 @@
 - 残差目标（与 M3 DSM 符号一致）：$r^\ast=-\varepsilon/\sigma-s_{\mathrm{MDN},\sigma}(u,c)$；
   $\mathcal L_{\mathrm{res}}=\mathbb E\|r_\theta-r^\ast\|^2$。
 - $J_{\mathrm{hybrid}}=\partial_c s_{\mathrm{MDN},\sigma}+\partial_c r_\theta$（自动微分，含对 MDN 输入的链式传播）。
-- A2 消融：从 A1 checkpoint 出发，联合目标 $\mathcal L=\mathbb E\|s_{\mathrm{MDN},\sigma}+r_\theta+\varepsilon/\sigma\|^2$
-  再训练 500 步（MDN lr $1\times10^{-4}$，残差 lr $2\times10^{-3}$）。
+- A2 消融：从 E（A1）checkpoint 出发，联合目标 $\mathcal L=\mathbb E\|s_{\mathrm{MDN},\sigma}+r_\theta+\varepsilon/\sigma\|^2$
+  再训练 500 步（MDN lr $1\times10^{-4}$，残差 lr $2\times10^{-3}$）。anchor 使用 D0 权重的深拷贝，
+  因此 A2 的更新不改变 D0 Teacher。
 
 ### 3.2 F：MDN-conditioned Diffusion
 
@@ -84,15 +86,16 @@
   $s=-\varepsilon_\theta/\sigma$。
 - MDN 参数冻结，但 $\phi_{\mathrm{MDN}}(c)$ 的计算图保留到 $c$（**冻结参数 ≠ detach 输入**），
   满足 $J=\partial_c s$ 的链式传播要求。
-- B2：MDN 解冻（lr $1\times10^{-4}$），端到端训练 3000 步；B3：移除网络输入中的原始 $c$（保留 $\phi(c)$）。
+- B2：MDN 解冻（lr $1\times10^{-4}$），端到端训练 3000 步（MDN 从 D0 权重深拷贝初始化，D0 本身不变）；
+  B3：移除网络输入中的原始 $c$（保留 $\phi(c)$）。
 
 ### 3.3 G：MDN Score Distillation（C1）
 
 - Teacher $s_T=s_{\mathrm{MDN},\sigma}(u,c)$（D0，冻结，stop-grad）；Student $s_S=s_\theta(u,c,\sigma)$。
 - $\mathcal L=\mathcal L_{\mathrm{DSM}}+\beta\mathbb E\|s_S-s_T\|^2$。
-- β 预注册：主实验 β=1.0；β∈{0.1,1.0,10.0} 的消融只用于 **Val** 上的选择（准则：Val 上
-  Student 的 Jacobian 与 **数据驱动 Teacher Jacobian** 的 cross-NRMSE 最小——Teacher 为 data-driven，
-  不使用 Oracle），并在 G_β 消融中报告。C1-3（不同噪声尺度）通过逐 band 指标报告，不额外训练。
+- β **预注册**：主实验固定 $\beta=1.0$（不做任何基于 Val/Test 的 β 选择）。
+  G_β∈{0.1,10} 是敏感性消融，仅报告 β 对结果的影响；C1-3（不同噪声尺度）通过逐 band 指标报告，
+  不额外训练。这样避免了"用 Val 选择 β"引入的额外选择自由度。
 
 ### 3.4 H：MDN-based Initialization（C2）
 
@@ -114,11 +117,16 @@
 ## 5. 训练预算与公平性
 
 - 统一：MDN 2000 更新；diffusion 类 3000 更新；batch 512；lr/wd/clip 同上；固定训练步数（所有对照臂同规则）。
-- A2/B2 为消融：A2 = 500 步联合微调（起点 A1）；B2 = 3000 步端到端（起点随机初始化、MDN 用 D0 权重初始化）。
+- A2/B2 为消融：A2 = 500 步联合微调（起点 E checkpoint）；B2 = 3000 步端到端（随机初始化、
+  MDN 从 D0 权重**深拷贝**初始化）；两者预算与主方法不同，只用于消融，不进入主对比。
 - 记录：参数总量/可训练量、训练观测数、更新次数、batch、lr、噪声调度、训练/推理耗时、
-  GPU 峰值显存、checkpoint 大小、相对 A 的计算成本；FLOPs 用 `torch.utils.flop_counter` 对单次
-  forward（score + MDN 特征）测量并报告。
-- **参数匹配控制**：A_wide 的 hidden 宽度按参数量匹配 E（±5%）选择（预先计算，不基于结果）。
+  GPU 峰值显存、checkpoint 大小、相对 A 的计算成本；**Teacher 训练成本**（D0 的 2000 更新）
+  单独计入所有需要 Teacher 的方法（`teacher_train_time_sec` / `total_train_time_sec`）；
+  FLOPs 用 `torch.utils.flop_counter` 对单次 forward（score + MDN 特征）测量并报告。
+- **参数匹配控制**：A_wide 的 hidden 宽度按 **F 的可训练扩散参数**（不含冻结 MDN）匹配，
+  硬性要求偏差 ≤5%（配置 `m35.wide.tolerance=0.05`，不满足则实验报错而非静默退回）；
+  宽度的搜索网格固定、预先写入配置，不基于结果调整。E 的残差网络与 A 同构（无额外可训练参数），
+  因此 A 本身是 E 的可训练容量对照；E 的额外成本是冻结 D0 anchor，按 Teacher 成本计入效率对比。
 
 ## 6. 统一模型接口
 
@@ -134,9 +142,12 @@ def score_and_jacobian(self, u, c, target, sigma) -> (Tensor, Tensor)  # (s, J[.
 
 ## 7. 评价指标（四层，统一口径）
 
-1. **条件分布拟合**：Test NLL（仅解析 MDN 类：D0/D1/A0；混合 E 仅报告 Anchor NLL 作诊断）；
-   CRPS（所有模型：MDN 用闭式混合 CRPS，Score 模型用 PF-ODE 采样估计）；
-   PICP@90（所有模型）；PIT KS 统计量（解析 MDN 类）。
+1. **条件分布拟合**：Test NLL（仅解析 MDN 类：D0/D1/A0；E/A2 报告 Anchor NLL 作诊断）；
+   **CRPS/PICP 的跨臂比较统一使用同一个 PF-ODE 采样估计器**（所有模型，m=64 样本、100 步，
+   `n_dist_samples=128` 条件/目标）；解析 MDN 臂额外报告闭式 CRPS/PICP/PIT KS 作为诊断
+   （`crps_closed`/`picp90_closed`/`pit_ks`），但**跨臂主对比使用采样估计器**以避免"解析 vs 采样"
+   估计器差异被误读为模型差异。采样估计的有限样本偏差在报告中量化并披露；不报告 PF-NLL
+   （沿用 M0–M3 对该量的排除）。
 2. **Score 准确性**：Score RMSE、Score Pearson（逐层/逐 band，复用 M3 口径）。
 3. **Jacobian 敏感性**：cross-Pearson、cross-NRMSE、energy、full-Pearson、dependency AUROC/AUPRC、
    逐层/逐 band；**必须使用 M3 定义**。
@@ -149,25 +160,31 @@ def score_and_jacobian(self, u, c, target, sigma) -> (Tensor, Tensor)  # (s, J[.
 
 - 每族、每方法：10 个 seed 的 mean±SD；三族宏平均（先族内均值再等权）。
 - 逐 seed 原始结果全部入 CSV/JSON；不删失败 seed；失败 run 记录原因与日志。
-- 配对比较：同 seed 配对差、bootstrap 95% CI（10,000 次）；多方法比较用 Holm 校正；
-  报告效应量（Cohen's d 或差值/σ）与逐 seed 值；不只凭均值判断显著。
+- 配对比较：同 seed 配对差、bootstrap 95% CI（10,000 次）、精确 sign-flip 置换 p 值；
+  多方法比较用 Holm 校正；**显著性判定要求：Holm 校正后 p<0.05、配对 n≥8、CI 方向与假设一致**。
+  报告效应量（Cohen's dz 或差值/σ）与逐 seed 值；不只凭均值判断显著；失败/缺失 seed 不删除，
+  但会减少配对 n 并如实报告。
 - 不得把同 seed 多 checkpoint 当独立样本；不得只报最好 seed。
 
 ## 9. 预注册判定规则
 
-- **Q1/E（Anchor）**：E 同时显著优于 A 与 C（配对差 CI 不跨 0），且 mixture 上 cross-NRMSE 至少改善 20%，
-  且 CRPS 相对 A 不退化（CI 下界 > -5%），且成本相对 A ≤3× → 支持"MDN 解析敏感性可作为有效 Anchor"。
-  若仅优于 A 而未优于 C → 结论限定为"改善 Diffusion，不证明优于 MDN"。
-- **Q2/F（Feature）**：F 相对 A 的改善必须同时满足 (i) 显著（配对 CI 不跨 0），(ii) 在 mixture 上成立，
-  (iii) B3（去掉原始条件）显著退化到 B0 水平附近（证明信息来自特征且需要原始条件），
-  (iv) A_wide 参数量匹配对照无同样增益（排除容量效应）。
-- **Q3/G（Distill）**：G 相对 A 显著改善 DSM/Score；最终 Jacobian 若 ≈D1 或更差，只能定位为效率/拟合收益，
-  不得声称表达能力提升；需报告蒸馏后 Student 与 Teacher 的差异（若 Student 输出≈Teacher 则说明仅复制）。
-- **Q4/H（Init）**：H 与 C2-0（随机初始化同架构）比较；若仅早期收敛更快而最终指标无显著差异 →
-  定位为训练效率优化，不是敏感性方法创新。
-- **Q5（融合 vs D1）**：BestHybrid vs D1 的配对差与 CI（重点 mixture）；未超过则如实报告。
-- **Q6（收益来源）**：由 A0/A1/A2、B0/B1/B2/B3、C1-0/C1-1/C1-2、C2-0/C2-1/C2-2/C2-3、
-  A_wide 与统一预算共同归因；不得把容量或预算差异归因于融合机制。
+- **Q1/E（Anchor）**：E 同时显著优于 A 与 C（Holm p<0.05、n≥8、配对差 CI 不跨 0），
+  且 mixture 上 cross-NRMSE 至少改善 **20%**（`q1_mixture_nrmse_improvement=0.20`），
+  且 CRPS 相对 A 不退化（配对差 95% CI 下界 > **-5%** 的 A 臂 CRPS，`q1_crps_ci_lower_rel=-0.05`），
+  且成本相对 A ≤ **3×**（`q1_cost_ratio_max=3.0`，成本=训练时间+Teacher 训练时间）→ 支持
+  "MDN 解析敏感性可作为有效 Anchor"。若仅优于 A 而未优于 C → 结论限定为"改善 Diffusion，不证明优于 MDN"。
+- **Q2/F（Feature）**：F 相对 A 的改善必须同时满足 (i) 显著（同上统计门），(ii) 在 mixture 上成立，
+  (iii) B3（去掉原始条件）相对 F 显著退化且 B3 相对 A 无显著提升（证明信息来自 MDN 特征且需要原始条件），
+  (iv) A_wide 参数匹配对照相对 A 无显著提升（排除容量效应；A_wide 匹配偏差必须 ≤5%）。
+- **Q3/G（Distill）**：G 相对 A 显著改善 DSM/Score；若 G 相对 D1 无显著优势（≈D1 或更差），
+  只能定位为**效率/拟合收益**，不得声称表达能力提升；需报告 Student–Teacher Score gap
+  （`score_gap_rmse`；若 Student 输出≈Teacher 则说明仅复制）。
+- **Q4/H（Init）**：H 与 H_random（C2-0，随机初始化同架构）比较；若仅早期收敛更快而最终指标无显著差异 →
+  定位为训练效率优化，不是敏感性方法创新；报告 H_init_only 的初始 Val DSM 诊断。
+- **Q5（融合 vs D1）**：BestHybrid vs D1 的配对差与 CI（重点 mixture）；未显著超过则如实报告
+  "MDN 仍是最佳敏感性学习模型"。
+- **Q6（收益来源）**：由 A0/E/A2、A/F/B2/B3、A/G/G_β、H_random/H_init_only/H/H_frozen、
+  A_wide 与统一预算共同归因（使用 M3.5 实际方法 ID）；不得把容量或预算差异归因于融合机制。
 - 情形 A–F（任务书 §14）按上述规则自动归入；最终报告必须明确情形标签与证据。
 
 ## 10. 运行与复现
@@ -191,3 +208,20 @@ def score_and_jacobian(self, u, c, target, sigma) -> (Tensor, Tensor)  # (s, J[.
 
 本附录冻结后，任何方法/评价/预算/阈值改动必须：(1) 升版本并在此记录；(2) 说明受影响的 run；
 (3) 重新生成受影响结果。禁止根据 Test 结果修改解释或删除方法。
+
+### 版本记录
+
+- **v1.0（初版冻结）**：M3.5 方法矩阵、预算、评价与 Q1–Q6 规则。
+- **v1.1（独立复核后的修订；2026-11-30，正式结果生成前）**：
+  1. A_wide 的匹配目标明确为 **F 的可训练扩散参数**，加入细网格与 ±5% 硬性校验；
+     E 无额外可训练容量（残差网络与 A 同构），A 即其容量对照。
+  2. A2/B2 改用 D0 Teacher 的深拷贝，杜绝消融训练污染共享 Teacher。
+  3. β 固定为 1.0、不做 Val 选择；G_β 仅为敏感性消融。
+  4. CRPS/PICP 的跨臂主对比统一为 PF-ODE 采样估计器；闭式值仅作解析臂诊断；不报告 PF-NLL。
+  5. 统计显著性一律使用 Holm 校正 p、配对 n≥8 与 CI 方向；判定阈值写入配置
+     `m35.stats.criteria`。
+  6. Q2/Q3/Q4/Q6 的门槛显式接入（B3 退化、A_wide 容量对照、G vs D1、实际方法 ID）。
+  7. informative mask 改为每 (family, seed) 从 Val+Oracle 计算（不再跨 seed 缓存）。
+  8. run 记录增加 config SHA-256/git commit 溯源与 Teacher 训练成本；resume 校验 config hash；
+     smoke 与正式运行目录隔离。
+  受影响 run：v1.1 之前没有正式 Test 结果（只有 smoke），因此正式矩阵整体重跑；M0–M3 冻结结果不受影响。

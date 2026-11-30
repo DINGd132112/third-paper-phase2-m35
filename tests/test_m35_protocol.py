@@ -11,10 +11,14 @@ import pytest
 import torch
 
 from sadiff.config import load_config
-from sadiff.evaluation.evaluate_distribution import mixture_crps, mixture_nll
+from sadiff.evaluation.evaluate_distribution import (
+    _crps_from_samples,
+    distribution_metrics,
+    mixture_crps,
+    mixture_nll,
+)
 from sadiff.evaluation.evaluate_hybrid import evaluate_model
-from sadiff.models.mdn import teacher_log_prob
-from sadiff.models.noisy_mdn_score import NoisyMDNScore
+from sadiff.experiments.m35_analysis import _holm_block, _sig
 from sadiff.experiments.m35_aggregation import _holm, _mean_sd, _signflip_pvalue, _steps_to_fraction
 from sadiff.experiments.m35_configs import (
     ABLATION_METHODS,
@@ -24,6 +28,12 @@ from sadiff.experiments.m35_configs import (
     get_method,
     load_m35_config,
 )
+from sadiff.experiments.m35_registry import (
+    f_trainable_parameter_target,
+    param_matched_hidden_width,
+)
+from sadiff.models.mdn import teacher_log_prob
+from sadiff.models.noisy_mdn_score import NoisyMDNScore
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
 
@@ -44,7 +54,10 @@ def test_m35_config_freeze() -> None:
     assert cfg["m35"]["lambda_j"] == 0.03
     assert len(cfg["m35"]["seeds"]) == 10
     assert cfg["m35"]["distillation"]["beta_main"] == 1.0
-    assert set(cfg["m35"]["eval"]) >= {"n_dist_samples", "n_pf_samples", "pf_steps"}
+    criteria = cfg["m35"]["stats"]["criteria"]
+    assert criteria["min_n"] == 8
+    assert criteria["q1_mixture_nrmse_improvement"] == 0.20
+    assert cfg["m35"]["wide"]["tolerance"] == 0.05
     smoke = apply_smoke_overrides(cfg)
     assert smoke["diffusion"]["steps"] < cfg["diffusion"]["steps"]
     assert smoke["m35"]["seeds"] == [0]
@@ -65,6 +78,32 @@ def test_aggregation_helpers() -> None:
     assert _steps_to_fraction(history, 0.90) == 300.0
 
 
+def test_analysis_gate_uses_holm_and_min_n() -> None:
+    comparisons = {
+        "a": {"mean_diff": 0.1, "ci_low": 0.02, "ci_high": 0.18, "p_value": 0.001, "n": 10},
+        "b": {"mean_diff": 0.1, "ci_low": 0.02, "ci_high": 0.18, "p_value": 0.04, "n": 3},
+        "c": {"mean_diff": 0.1, "ci_low": -0.02, "ci_high": 0.3, "p_value": 0.001, "n": 10},
+    }
+    _holm_block(comparisons)
+    criteria = {"alpha": 0.05, "min_n": 8}
+    assert _sig(comparisons["a"], 1, criteria)
+    assert not _sig(comparisons["b"], 1, criteria), "n < min_n must not be significant"
+    assert not _sig(comparisons["c"], 1, criteria), "CI must exclude zero in the right direction"
+
+
+def test_parameter_matched_control() -> None:
+    cfg = load_m35_config(CONFIG_DIR / "m35.yaml")
+    from sadiff.models.mdn import MDN
+
+    mdn = MDN.from_config(cfg)
+    target = f_trainable_parameter_target(cfg, mdn)
+    width, params, table = param_matched_hidden_width(cfg, target, mdn)
+    gap = abs(params - target) / target
+    assert gap <= 0.05, (width, params, target, gap)
+    assert width != int(cfg["diffusion"]["hidden"][0]), "control must differ from standard arm A"
+    assert table
+
+
 def test_test_guard_is_enforced(data) -> None:
     cfg, splits, oracle, schedule, teacher, device, dtype = data[:7]
     score_model = NoisyMDNScore(teacher).to(device)
@@ -80,7 +119,6 @@ def test_informative_mask_frozen(data) -> None:
 
 
 def test_crps_single_gaussian_matches_analytic() -> None:
-    """For a single Gaussian component the mixture CRPS must equal the Gaussian formula."""
     y = torch.tensor([0.3, -1.2])
     log_pi = torch.log(torch.tensor([[1.0 - 1e-12, 1e-12]]))
     mu = torch.tensor([[0.0, 0.0]])
@@ -108,6 +146,10 @@ def test_crps_matches_monte_carlo_mixture() -> None:
     empirical = float((samples - 0.1).abs().mean() - 0.5 * (samples[:200000]
                                                            - samples[200000:]).abs().mean())
     assert abs(closed - empirical) < 1e-2, (closed, empirical)
+    # sampled CRPS estimator converges to the closed form for large m
+    big = samples.view(1, -1)
+    sampled = _crps_from_samples(big, torch.tensor([0.1]))
+    assert abs(sampled - closed) < 0.02, (sampled, closed)
 
 
 def test_mixture_nll_matches_teacher_log_prob(teacher) -> None:
@@ -118,6 +160,33 @@ def test_mixture_nll_matches_teacher_log_prob(teacher) -> None:
     got = mixture_nll(log_pi, mu, log_scale, y)
     ref = -teacher_log_prob(teacher, c, target, y)
     assert torch.allclose(got, ref, atol=1e-12)
+
+
+def test_distribution_metrics_common_sampled_estimator(data) -> None:
+    from sadiff.config import deep_merge
+
+    cfg, splits, oracle, schedule, teacher, device, dtype = data[:7]
+    cfg = deep_merge(cfg, {"m35": {"eval": {"pf_steps": 120, "n_pf_samples": 64,
+                                            "n_dist_samples": 16}}})
+    metrics = distribution_metrics(NoisyMDNScore(teacher).to(device), oracle, splits, cfg,
+                                   split="val", device=device, dtype=dtype, allow_test=False)
+    assert metrics["kind"] == "analytic_mdn"
+    for key in ("crps", "crps_sampled", "crps_closed", "nll", "picp90", "picp90_sampled", "pit_ks"):
+        assert key in metrics
+    assert math.isfinite(metrics["crps"]) and math.isfinite(metrics["crps_closed"])
+    assert abs(metrics["crps"] - metrics["crps_closed"]) < 0.15
+    assert 0.0 <= metrics["picp90"] <= 1.0
+
+
+def test_score_gap_diagnostic_is_zero_for_identical_models(data) -> None:
+    cfg, splits, oracle, schedule, teacher, device, dtype = data[:7]
+    model = NoisyMDNScore(teacher).to(device)
+    result = evaluate_model(model, oracle, splits, schedule, cfg, split="val",
+                            informative_mask=data[7]["mask"], device=device, dtype=dtype,
+                            allow_test=False, reference_model=NoisyMDNScore(teacher).to(device))
+    gap = result.get("score_gap", {})
+    assert math.isfinite(gap.get("score_rmse_vs_reference", float("nan")))
+    assert gap["score_rmse_vs_reference"] < 1e-10
 
 
 @pytest.fixture()

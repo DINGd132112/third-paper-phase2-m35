@@ -30,7 +30,8 @@ def main(argv=None) -> int:
     output = aggregate(cfg)
     aggregated = output["aggregated"]
     print("\n=== M3.5 macro over families (mean) ===")
-    metrics = ["cross_pearson", "cross_nrmse", "crps", "score_rmse", "detection_auroc"]
+    metrics = ["cross_pearson", "cross_nrmse", "crps", "ci_low_crps_placeholder", "score_rmse", "detection_auroc"]
+    metrics = [m for m in metrics if m != "ci_low_crps_placeholder"]
     print("method".ljust(12) + "".join(metric.rjust(16) for metric in metrics))
     for method in aggregated["methods"]:
         cells = []

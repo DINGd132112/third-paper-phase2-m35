@@ -1,4 +1,4 @@
-﻿"""M3.5 tests: MDN score distillation (method G) alignment, stop-grad, trainer."""
+"""M3.5 tests: MDN score distillation (method G) alignment, stop-grad, trainer."""
 
 from __future__ import annotations
 
@@ -59,6 +59,47 @@ def test_distillation_trainer_smoke(data) -> None:
 
 def test_teacher_and_student_share_noise_scale(teacher) -> None:
     """Distillation teacher score is evaluated at the student's own sigma (same u, c, sigma)."""
+    teacher_wrapper = MDNScoreTeacher(teacher)
+    batch = 4
+    u = torch.randn(batch, generator=torch.Generator().manual_seed(4))
+    c = torch.randn(batch, 5, generator=torch.Generator().manual_seed(5))
+    target = torch.randint(0, 5, (batch,))
+    for sigma in (0.3, 0.7):
+        reference = noisy_mdn_score(teacher, u, c, target, sigma)
+        got = teacher_wrapper.score(u, c, target, sigma)
+        assert torch.allclose(got, reference, atol=1e-12)
+
+
+def test_distillation_trainer_uses_same_batch_for_teacher(data) -> None:
+    """Trainer-level alignment: teacher is called with exactly the student's (u, c, target, sigma)."""
+    import copy
+
+    from sadiff.config import deep_merge
+
+    cfg, splits, teacher, device, dtype = data
+    cfg2 = deep_merge(cfg, {"diffusion": {"steps": 5, "eval_every": 5}})
+    trainer = DistillationTrainer(cfg2, splits, seed=0, device=device, dtype=dtype,
+                                  teacher_mdn=copy.deepcopy(teacher), beta=1.0)
+    recorded = {}
+
+    def spy(u, c, target, sigma):
+        recorded["u"] = u.detach().clone()
+        recorded["c"] = c.detach().clone()
+        recorded["target"] = target.detach().clone()
+        recorded["sigma"] = torch.as_tensor(sigma).detach().clone()
+        return trainer.teacher.score(u, c, target, sigma)
+
+    trainer.distill_teacher = spy
+    batch = trainer._sample_train_batch()
+    parts = trainer._loss_parts(batch, create_graph=False)
+    assert torch.allclose(recorded["u"], batch["u"])
+    assert torch.allclose(recorded["c"], batch["c"])
+    assert torch.equal(recorded["target"], batch["target"])
+    assert torch.allclose(recorded["sigma"], torch.as_tensor(batch["sigma"]))
+    assert float(parts["distill"]) >= 0.0
+
+
+def test_teacher_and_student_share_noise_scale(teacher) -> None:
     teacher_wrapper = MDNScoreTeacher(teacher)
     batch = 4
     u = torch.randn(batch, generator=torch.Generator().manual_seed(4))

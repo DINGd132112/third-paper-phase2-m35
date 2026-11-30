@@ -137,20 +137,36 @@ def distribution_metrics(
     dtype: torch.dtype = torch.float32,
     allow_test: bool = True,
 ) -> Dict[str, Any]:
+    """Distribution metrics with a **common** PF-sampled estimator across all arms.
+
+    - ``crps`` / ``picp90``: PF-ODE sampled estimates (identical estimator for every
+      model type, so cross-arm comparisons are apples-to-apples; finite-sample bias is
+      documented in the reports).
+    - ``crps_closed`` / ``picp90_closed`` / ``nll`` / ``pit_ks``: analytic diagnostics
+      for the MDN arms only (exact formulas).
+    - ``anchor_nll``: diagnostic NLL of the frozen MDN anchor for hybrid models (E/A2).
+    """
     eval_cfg = cfg.get("m35", {}).get("eval", {})
     n_conditions = int(eval_cfg.get("n_dist_samples", 128))
-    n_samples = int(eval_cfg.get("n_pf_samples", 32))
+    n_samples = int(eval_cfg.get("n_pf_samples", 64))
     eval_seed = int(cfg["eval"]["seed"])
     prov_device = device or torch.device("cpu")
-    mdn = getattr(model, "mdn", None) or getattr(model, "anchor", None)
     is_analytic = isinstance(model, NoisyMDNScore)
-    if isinstance(model, NoisyMDNScore):
-        mdn = model.mdn
+    anchor_mdn = None
+    if is_analytic:
+        anchor_mdn = model.mdn
+    else:
+        candidate = getattr(model, "anchor", None)
+        if isinstance(candidate, MDN):
+            anchor_mdn = candidate
 
     nll_values: list[float] = []
-    crps_values: list[float] = []
-    picp_values: list[float] = []
+    crps_closed_values: list[float] = []
+    picp_closed_values: list[float] = []
     pit_ks_values: list[float] = []
+    anchor_nll_values: list[float] = []
+    crps_sampled_values: list[float] = []
+    picp_sampled_values: list[float] = []
     gen = torch.Generator(device=prov_device)
     gen.manual_seed(eval_seed + 4242)
     for target in range(oracle.n_nodes):
@@ -159,33 +175,39 @@ def distribution_metrics(
         y = torch.tensor(y_np, dtype=dtype, device=prov_device)
         t = torch.full((n_conditions,), target, dtype=torch.long, device=prov_device)
         if is_analytic:
-            log_pi, mu, log_scale = mdn(c, t)
-            y64 = y
-            nll_values.append(float(mixture_nll(log_pi, mu, log_scale, y64).mean()))
-            crps_values.append(float(mixture_crps(log_pi, mu, log_scale, y64).mean()))
-            cdf = mixture_cdf(log_pi, mu, log_scale, y64)
-            picp_values.append(float(((cdf > 0.05) & (cdf < 0.95)).double().mean()))
-            # PIT KS against U(0,1)
+            log_pi, mu, log_scale = anchor_mdn(c, t)
+            nll_values.append(float(mixture_nll(log_pi, mu, log_scale, y).mean()))
+            crps_closed_values.append(float(mixture_crps(log_pi, mu, log_scale, y).mean()))
+            cdf = mixture_cdf(log_pi, mu, log_scale, y)
+            picp_closed_values.append(float(((cdf > 0.05) & (cdf < 0.95)).double().mean()))
             pit = cdf.detach().cpu().numpy()
             pit.sort()
-            n = pit.size
-            grid = (np.arange(1, n + 1) - 0.5) / n
+            grid = (np.arange(1, pit.size + 1) - 0.5) / pit.size
             pit_ks_values.append(float(np.max(np.abs(pit - grid))))
-        else:
-            samples = sample_pf_ode(model, c, t, n_samples, cfg, prov_device, dtype, generator=gen)
-            crps_values.append(_crps_from_samples(samples, y))
-            q05 = torch.quantile(samples, 0.05, dim=1)
-            q95 = torch.quantile(samples, 0.95, dim=1)
-            picp_values.append(float(((y >= q05) & (y <= q95)).double().mean()))
+        if anchor_mdn is not None and not is_analytic:
+            log_pi, mu, log_scale = anchor_mdn(c, t)
+            anchor_nll_values.append(float(mixture_nll(log_pi, mu, log_scale, y).mean()))
+        # common sampled estimator (all arms, including analytic MDN arms)
+        samples = sample_pf_ode(model, c, t, n_samples, cfg, prov_device, dtype, generator=gen)
+        crps_sampled_values.append(_crps_from_samples(samples, y))
+        q05 = torch.quantile(samples, 0.05, dim=1)
+        q95 = torch.quantile(samples, 0.95, dim=1)
+        picp_sampled_values.append(float(((y >= q05) & (y <= q95)).double().mean()))
     return {
         "kind": "analytic_mdn" if is_analytic else "pf_ode_sampling",
         "split": split,
         "n_conditions_per_target": n_conditions,
-        "crps": float(np.mean(crps_values)) if crps_values else float("nan"),
+        "crps": float(np.mean(crps_sampled_values)) if crps_sampled_values else float("nan"),
+        "crps_sampled": float(np.mean(crps_sampled_values)) if crps_sampled_values else float("nan"),
+        "crps_closed": float(np.mean(crps_closed_values)) if crps_closed_values else float("nan"),
         "nll": float(np.mean(nll_values)) if nll_values else float("nan"),
-        "picp90": float(np.mean(picp_values)) if picp_values else float("nan"),
+        "anchor_nll": float(np.mean(anchor_nll_values)) if anchor_nll_values else float("nan"),
+        "picp90": float(np.mean(picp_sampled_values)) if picp_sampled_values else float("nan"),
+        "picp90_sampled": float(np.mean(picp_sampled_values)) if picp_sampled_values else float("nan"),
+        "picp90_closed": float(np.mean(picp_closed_values)) if picp_closed_values else float("nan"),
         "pit_ks": float(np.mean(pit_ks_values)) if pit_ks_values else float("nan"),
-        "pf_samples": n_samples if not is_analytic else 0,
+        "pf_samples": n_samples,
+        "estimator_note": "crps/picp90 are common PF-ODE sampled estimates; closed/analytic only for MDN arms",
     }
 
 

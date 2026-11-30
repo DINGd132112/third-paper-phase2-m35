@@ -61,6 +61,9 @@ def main(argv=None) -> int:
         print("failed runs:")
         for item in summary["failed_runs"]:
             print("  ", item)
+        print("\nNOTE: failures are recorded under artifacts/m35_runs/<method>/<dgp>/s<seed>/error.log")
+        print("Re-run the same command to resume; analysis must treat failed runs as missing.")
+        return 1
     return 0
 
 

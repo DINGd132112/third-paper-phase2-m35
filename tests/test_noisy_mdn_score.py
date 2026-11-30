@@ -1,4 +1,4 @@
-"""M3.5 tests: noisy MDN score vs independent references (density / score / Jacobian)."""
+"""M3.5 tests: noisy MDN score vs independent references (density / score / Jacobian) + PF-ODE."""
 
 from __future__ import annotations
 
@@ -9,7 +9,13 @@ import pytest
 import torch
 from scipy.integrate import quad
 
+from sadiff.config import deep_merge
 from sadiff.data.conditionals import conditional_log_prob
+from sadiff.evaluation.evaluate_distribution import (
+    _crps_from_samples,
+    mixture_crps,
+    sample_pf_ode,
+)
 from sadiff.models.base import alpha_of_sigma
 from sadiff.models.mdn import teacher_noised_log_prob
 from sadiff.models.noisy_mdn_score import (
@@ -95,3 +101,24 @@ def test_frozen_mdn_has_no_parameter_gradients(mdn) -> None:
     grad = torch.autograd.grad(s.sum(), c)[0]
     assert grad is not None and float(grad.abs().sum()) > 0.0
     assert all(parameter.grad is None for parameter in mdn.parameters())
+
+
+def test_pf_ode_sampler_recovers_mdn_conditional(m35_cfg, mdn) -> None:
+    """Independent check of the PF-ODE sampler against the analytic MDN conditional."""
+    cfg = deep_merge(m35_cfg, {"m35": {"eval": {"pf_steps": 200, "n_pf_samples": 1024,
+                                                "sigma_start": 0.995, "sigma_min": 1e-3}}})
+    c = torch.randn(4, 5, generator=torch.Generator().manual_seed(7))
+    target = torch.randint(0, 5, (4,))
+    y = torch.randn(4, generator=torch.Generator().manual_seed(8))
+    model = NoisyMDNScore(mdn)
+    samples = sample_pf_ode(model, c, target, 1024, cfg, torch.device("cpu"), torch.float64,
+                            generator=torch.Generator().manual_seed(9))
+    assert samples.shape == (4, 1024)
+    log_pi, mu, log_scale = mdn(c, target)
+    pi = torch.exp(log_pi)
+    analytic_mean = (pi * mu).sum(dim=-1)
+    sample_mean = samples.mean(dim=1)
+    assert torch.allclose(sample_mean, analytic_mean, atol=0.25), (sample_mean - analytic_mean).abs().max()
+    analytic_crps = mixture_crps(log_pi, mu, log_scale, y).mean()
+    sampled_crps = _crps_from_samples(samples, y)
+    assert abs(sampled_crps - float(analytic_crps)) < 0.10, (sampled_crps, float(analytic_crps))

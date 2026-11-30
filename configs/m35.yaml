@@ -22,23 +22,35 @@ m35:
   distillation:
     beta_main: 1.0
     beta_grid: [0.1, 1.0, 10.0]
-    selection: val_teacher_jacobian_nrmse
+    note: "beta=1.0 is the pre-registered main setting; beta ablation is sensitivity analysis only"
   init:
     cond_hidden: 128
   wide:
-    widths: [64, 96, 128, 160, 192, 224, 256, 320]
+    # A_wide must match F's trainable diffusion parameter count within +/-5% (protocol v1.1)
+    widths: [64, 96, 112, 124, 128, 132, 136, 140, 144, 148, 152, 160, 176, 192, 208, 224, 256, 320]
+    tolerance: 0.05
+    match_target: F_trainable
   eval:
     n_dist_samples: 128
-    n_pf_samples: 32
+    n_pf_samples: 64
     pf_steps: 100
     sigma_start: 0.995
     sigma_min: 0.001
     n_region_samples: 512
+    n_gap_samples: 256
   stats:
     bootstrap: 10000
     ci: 0.95
     alpha: 0.05
+    min_n: 8
     reference_methods: [A, C, D1]
+    criteria:
+      alpha: 0.05
+      min_n: 8
+      q1_mixture_nrmse_improvement: 0.20
+      q1_crps_ci_lower_rel: -0.05
+      q1_cost_ratio_max: 3.0
+      q5_min_effect: 0.0
   smoke:
     teacher_steps: 60
     diffusion_steps: 60
@@ -55,3 +67,4 @@ m35:
     n_pf_samples: 8
     pf_steps: 20
     n_region_samples: 64
+    n_gap_samples: 32

@@ -18,11 +18,11 @@ def evaluate_score(
     splits: SplitData,
     schedule: VPSchedule,
     cfg: Mapping[str, Any],
-    split: str = "test",
+    split: str = "val",
     informative_mask: Optional[Sequence[int]] = None,
     device=None,
     dtype=None,
-    allow_test: bool = True,
+    allow_test: bool = False,
 ) -> Dict[str, Any]:
     """Return only the score-related metrics (RMSE / Pearson, per level / band / overall)."""
     provider = ScoreModelProvider(model)

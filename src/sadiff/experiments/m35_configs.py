@@ -142,6 +142,7 @@ def apply_smoke_overrides(cfg: Mapping[str, Any]) -> Dict[str, Any]:
                 "n_pf_samples": int(smoke.get("n_pf_samples", 8)),
                 "pf_steps": int(smoke.get("pf_steps", 20)),
                 "n_region_samples": int(smoke.get("n_region_samples", 64)),
+                "n_gap_samples": int(smoke.get("n_gap_samples", 32)),
             },
             "anchor": {"joint_finetune_steps": 20},
         },

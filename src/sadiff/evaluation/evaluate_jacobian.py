@@ -18,11 +18,11 @@ def evaluate_jacobian(
     splits: SplitData,
     schedule: VPSchedule,
     cfg: Mapping[str, Any],
-    split: str = "test",
+    split: str = "val",
     informative_mask: Optional[Sequence[int]] = None,
     device=None,
     dtype=None,
-    allow_test: bool = True,
+    allow_test: bool = False,
 ) -> Dict[str, Any]:
     """Full frozen-M3 Jacobian evaluation (per level / band / overall + dependency AUROC)."""
     provider = ScoreModelProvider(model)

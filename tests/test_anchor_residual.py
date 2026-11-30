@@ -1,4 +1,4 @@
-﻿"""M3.5 tests: MDN Score Anchor + Residual Diffusion (method E) mathematics."""
+"""M3.5 tests: MDN Score Anchor + Residual Diffusion (method E) mathematics."""
 
 from __future__ import annotations
 
@@ -90,6 +90,58 @@ def test_joint_finetune_changes_anchor(data) -> None:
     assert len(result.history) == 1
     changed = any(not torch.allclose(before[name], value) for name, value in result.model.anchor.state_dict().items())
     assert changed, "joint fine-tuning should update anchor parameters"
+
+
+def test_joint_finetune_uses_private_anchor_copy(data) -> None:
+    """A2 regression: a deep-copied anchor is mutated, the original D0 teacher stays frozen."""
+    import copy
+
+    cfg, splits, teacher, device, dtype = data
+    teacher_copy = copy.deepcopy(teacher)
+    hybrid = make_hybrid(cfg, teacher_copy)
+    before = {name: value.clone() for name, value in teacher.state_dict().items()}
+    joint_finetune(hybrid, cfg, splits, seed=0, device=device, dtype=dtype, steps=10)
+    for name, value in teacher.state_dict().items():
+        assert torch.allclose(before[name], value), f"D0 teacher parameter {name} was mutated by A2"
+
+
+def test_residual_target_is_unbiased_for_the_residual_score(teacher) -> None:
+    """Monte-Carlo: E[-eps/sigma | u, c] = s_true(u) (so E[r*] = s_true - s_anchor)."""
+    import math
+
+    from sadiff.models.base import alpha_of_sigma
+    from sadiff.models.mdn import teacher_noised_log_prob
+
+    torch.manual_seed(0)
+    c = torch.randn(1, 5, generator=torch.Generator().manual_seed(21))
+    target = torch.tensor([2])
+    sigma = 0.6
+    alpha = float(alpha_of_sigma(sigma))
+    u = torch.tensor([0.25])
+    n = 200000
+    log_pi, mu, log_scale = teacher(c, target)
+    pi = torch.exp(log_pi[0])
+    comp = torch.multinomial(pi, n, replacement=True)
+    y = mu[0][comp] + torch.exp(log_scale[0][comp]) * torch.randn(n)
+    eps = (u - alpha * y) / sigma
+    # s_true(u) = E[-eps/sigma | u, c]; the conditioning needs posterior weights
+    log_weights = -0.5 * ((u - alpha * y) / sigma) ** 2
+    weights = torch.softmax(log_weights, dim=0)
+    mean_minus_eps_over_sigma = float((weights * (-eps / sigma)).sum())
+    h = 1e-5
+    s_true = float((teacher_noised_log_prob(teacher, c, target, u + h, alpha, sigma)
+                    - teacher_noised_log_prob(teacher, c, target, u - h, alpha, sigma)) / (2 * h))
+    assert abs(mean_minus_eps_over_sigma - s_true) < 0.15, (mean_minus_eps_over_sigma, s_true)
+
+
+def test_runner_copies_teacher_for_mutating_ablations() -> None:
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "src" / "sadiff" / "experiments"
+              / "m35_runner.py").read_text(encoding="utf-8")
+    assert source.count("copy.deepcopy(teacher)") >= 2, (
+        "A2 and B2 must operate on a private copy of the D0 teacher"
+    )
 
 
 @pytest.fixture()
