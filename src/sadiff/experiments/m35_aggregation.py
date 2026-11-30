@@ -130,6 +130,9 @@ def _run_row(run_root: Path, method: str, family: str, seed: int) -> Dict[str, A
     for key in EXTRA_KEYS:
         if key in extra:
             row[key] = extra[key]
+    # analytic MDN arms (D0/A0/D1) are frozen wrappers at evaluation time, but the MDN was trained
+    if method in ("D0", "A0", "D1") and row.get("params_trainable") == 0:
+        row["params_trainable"] = row.get("params_total")
     report = extra.get("transfer_report") if isinstance(extra.get("transfer_report"), dict) else None
     if report:
         row["transferred_params"] = report.get("num_transferred")
@@ -225,8 +228,14 @@ def _paired_diffs(rows: Sequence[Mapping[str, Any]], a: str, b: str, metric: str
 
 
 def _compare(rows: Sequence[Mapping[str, Any]], a: str, b: str, metric: str, family: str,
-             bootstrap: int = 10000, ci: float = 0.95) -> Dict[str, Any]:
-    diffs = _paired_diffs(rows, a, b, metric, family)
+             bootstrap: int = 10000, ci: float = 0.95,
+             families: Optional[Sequence[str]] = None) -> Dict[str, Any]:
+    if family == "macro":
+        if not families:
+            raise ValueError("macro comparison requires the list of families")
+        diffs = _paired_series(rows, a, b, metric, "macro", families)
+    else:
+        diffs = _paired_diffs(rows, a, b, metric, family)
     if diffs.size == 0:
         return {"mean_diff": float("nan"), "ci_low": float("nan"), "ci_high": float("nan"),
                 "p_value": float("nan"), "n": 0, "cohen_dz": float("nan")}

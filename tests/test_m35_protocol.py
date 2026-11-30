@@ -152,6 +152,24 @@ def test_crps_matches_monte_carlo_mixture() -> None:
     assert abs(sampled - closed) < 0.02, (sampled, closed)
 
 
+def test_macro_paired_comparison_uses_family_average() -> None:
+    """Regression: macro comparisons must average per-family metrics within each seed (n = seeds)."""
+    from sadiff.experiments.m35_aggregation import _compare
+
+    families = ["gaussian", "mixture", "student_t"]
+    rows = []
+    for seed in range(10):
+        for family in families:
+            rows.append({"method": "E", "family": family, "seed": seed, "status": "completed",
+                         "cross_pearson": 0.5 + 0.01 * seed})
+            rows.append({"method": "A", "family": family, "seed": seed, "status": "completed",
+                         "cross_pearson": 0.4 + 0.01 * seed})
+    result = _compare(rows, "E", "A", "cross_pearson", "macro", bootstrap=2000, families=families)
+    assert result["n"] == 10
+    assert abs(result["mean_diff"] - 0.1) < 1e-12
+    assert result["ci_low"] > 0.0
+
+
 def test_mixture_nll_matches_teacher_log_prob(teacher) -> None:
     c = torch.randn(5, 5, generator=torch.Generator().manual_seed(0))
     target = torch.randint(0, 5, (5,))

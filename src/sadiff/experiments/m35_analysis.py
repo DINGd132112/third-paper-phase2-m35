@@ -174,7 +174,7 @@ def analyze(cfg: Mapping[str, Any], write: bool = True, allow_partial: bool = Fa
     criteria = _criteria(cfg)
 
     def compare(a: str, b: str, metric: str, family: str) -> Dict[str, Any]:
-        return _compare(rows, a, b, metric, family, bootstrap, ci_level)
+        return _compare(rows, a, b, metric, family, bootstrap, ci_level, families)
 
     direction = lambda metric: METRIC_DIRECTION.get(metric, 1)
 
@@ -236,8 +236,10 @@ def analyze(cfg: Mapping[str, Any], write: bool = True, allow_partial: bool = Fa
         crps_ok = False
         crps_diff = q1["comparisons"].get("E_vs_A_crps_macro", {})
         a_crps = _macro(aggregated_doc, "A", "crps", families)
-        if math.isfinite(a_crps) and a_crps > 0 and _finite(crps_diff.get("ci_low")):
-            crps_ok = (crps_diff["ci_low"] / a_crps) > float(criteria["q1_crps_ci_lower_rel"])
+        if math.isfinite(a_crps) and a_crps > 0 and _finite(crps_diff.get("ci_high")):
+            # "not degraded": the upper 95% bound of (E - A) CRPS stays below +5% of arm-A CRPS
+            degradation_bound = -float(criteria["q1_crps_ci_lower_rel"])
+            crps_ok = (crps_diff["ci_high"] / a_crps) < degradation_bound
         cost_ratio = _cost_ratio(aggregated_doc, "E", families)
         cost_ok = math.isfinite(cost_ratio) and cost_ratio <= float(criteria["q1_cost_ratio_max"])
         mixture_ok = math.isfinite(mixture_gain) and mixture_gain >= float(criteria["q1_mixture_nrmse_improvement"])
@@ -280,14 +282,17 @@ def analyze(cfg: Mapping[str, Any], write: bool = True, allow_partial: bool = Fa
                              and _sig(q2["comparisons"]["F_vs_B3_cross_pearson_macro"], 1, criteria)
                              and not _sig(q2["comparisons"].get("B3_vs_A_cross_pearson_macro", {}), 1, criteria))
         capacity_controlled = None
-        if "A_wide_vs_A_cross_pearson_macro" in q2["comparisons"]:
-            capacity_controlled = not _sig(q2["comparisons"]["A_wide_vs_A_cross_pearson_macro"], 1, criteria)
+        wide_key = "A_wide_vs_A_cross_pearson_macro"
+        if wide_key in q2["comparisons"]:
+            wide_compare = q2["comparisons"][wide_key]
+            if int(wide_compare.get("n", 0)) >= int(criteria["min_n"]):
+                capacity_controlled = not _sig(wide_compare, 1, criteria)
         q2.update({"beat_A": bool(beat_a), "mixture_improved": bool(mixture_ok),
                    "features_required": bool(features_required),
                    "capacity_controlled": capacity_controlled})
         if capacity_controlled is None:
             q2["verdict"] = "improves_diffusion_only" if beat_a else "not_supported"
-            q2["pending"] = "A_wide ablation not available"
+            q2["pending"] = "A_wide ablation not available or paired n < min_n"
         elif beat_a and mixture_ok and features_required and capacity_controlled:
             q2["verdict"] = "supported_features"
         elif beat_a:
