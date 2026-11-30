@@ -1,4 +1,9 @@
-"""Evaluation sub-package: metrics, deterministic inputs, Jacobian/score evaluation."""
+"""Evaluation sub-package: metrics, deterministic inputs, Jacobian/score evaluation (M0-M3).
+
+M3.5 additions (distribution / efficiency / unified score-model evaluation) are exported
+from their own modules (``evaluate_distribution``, ``evaluate_efficiency``,
+``evaluate_hybrid``) to keep the frozen M3 evaluation code untouched.
+"""
 
 from __future__ import annotations
 

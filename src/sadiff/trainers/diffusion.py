@@ -13,13 +13,14 @@ Validation batches only (Test is never sampled here).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Mapping, Optional
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
 import torch
 from torch import Tensor
 
 from ..data.splits import SplitData
+from ..losses.distillation import distillation_loss
 from ..losses.dsm import dsm_loss
 from ..losses.jacobian import jacobian_loss
 from ..models.schedule import VPSchedule
@@ -61,6 +62,10 @@ class DiffusionTrainer:
         logger=None,
         jacobian_target: Optional[JacobianTarget] = None,
         lambda_j: float = 0.0,
+        model: Optional[torch.nn.Module] = None,
+        param_groups: Optional[Sequence[Dict[str, Any]]] = None,
+        distill_teacher: Optional[Callable[..., Tensor]] = None,
+        distill_beta: float = 0.0,
     ):
         self.cfg = cfg
         self.splits = splits
@@ -70,6 +75,8 @@ class DiffusionTrainer:
         self.logger = logger
         self.jacobian_target = jacobian_target
         self.lambda_j = float(lambda_j)
+        self.distill_teacher = distill_teacher
+        self.distill_beta = float(distill_beta)
         self.schedule = VPSchedule.from_config(cfg)
 
         diffusion_cfg = cfg["diffusion"]
@@ -83,12 +90,18 @@ class DiffusionTrainer:
         jac_cfg = diffusion_cfg.get("jacobian", {})
         self.diag_every = int(jac_cfg.get("diag_every", 100))
 
-        self.model = ScoreNet.from_config(cfg).to(device)
-        self.optimizer = torch.optim.AdamW(
-            self.model.parameters(),
-            lr=float(diffusion_cfg["lr"]),
-            weight_decay=float(diffusion_cfg["weight_decay"]),
-        )
+        self.model = model.to(device) if model is not None else ScoreNet.from_config(cfg).to(device)
+        if param_groups is not None:
+            self.optimizer = torch.optim.AdamW(
+                param_groups, weight_decay=float(diffusion_cfg["weight_decay"])
+            )
+        else:
+            trainable = [p for p in self.model.parameters() if p.requires_grad]
+            self.optimizer = torch.optim.AdamW(
+                trainable,
+                lr=float(diffusion_cfg["lr"]),
+                weight_decay=float(diffusion_cfg["weight_decay"]),
+            )
         self.rng = np.random.default_rng(self.seed)
         self.gen = torch.Generator(device=device)
         self.gen.manual_seed(self.seed + 997)
@@ -142,8 +155,15 @@ class DiffusionTrainer:
         loss_dsm = dsm_loss(eps_pred, eps, weight)
         parts: Dict[str, Tensor] = {"dsm": loss_dsm}
         total = loss_dsm
+        score_cache: Optional[Tensor] = None
+        if self.distill_teacher is not None and self.distill_beta > 0.0:
+            score_cache = -eps_pred / sigma
+            teacher_score = self.distill_teacher(u.detach(), c.detach(), target, sigma)
+            loss_distill = distillation_loss(score_cache, teacher_score)
+            parts["distill"] = loss_distill
+            total = total + self.distill_beta * loss_distill
         if needs_jac:
-            score = -eps_pred / sigma
+            score = score_cache if score_cache is not None else -eps_pred / sigma
             jac = torch.autograd.grad(score.sum(), c, create_graph=create_graph)[0]
             target_jac = self.jacobian_target(u.detach(), c.detach(), target, alpha, sigma)
             loss_j = jacobian_loss(jac, target_jac.to(device=jac.device, dtype=jac.dtype))
@@ -154,7 +174,7 @@ class DiffusionTrainer:
 
     def _val_objective(self) -> Dict[str, float]:
         self.model.eval()
-        totals, dsms, jacs = [], [], []
+        totals, dsms, jacs, distills = [], [], [], []
         for batch in self.val_batches:
             with torch.enable_grad():
                 parts = self._loss_parts(batch, create_graph=False)
@@ -162,11 +182,14 @@ class DiffusionTrainer:
             dsms.append(float(parts["dsm"]))
             if "jacobian" in parts:
                 jacs.append(float(parts["jacobian"]))
+            if "distill" in parts:
+                distills.append(float(parts["distill"]))
         self.model.train()
         return {
             "val_total": float(np.mean(totals)),
             "val_dsm": float(np.mean(dsms)),
             "val_jacobian": float(np.mean(jacs)) if jacs else float("nan"),
+            "val_distill": float(np.mean(distills)) if distills else float("nan"),
         }
 
     # ------------------------------------------------------------------

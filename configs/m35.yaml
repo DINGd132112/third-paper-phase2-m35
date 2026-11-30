@@ -1,0 +1,57 @@
+# M3.5 unified experiment configuration (MDN-Diffusion fusion). Inherits the frozen M0-M3 base.
+defaults: base.yaml
+
+run:
+  name: m35
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  device: cuda
+
+data:
+  families: [gaussian, mixture, student_t]
+
+m35:
+  lambda_j: 0.03
+  run_root: artifacts/m35_runs
+  results_root: reports/results/m35
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  anchor:
+    joint_finetune_steps: 500
+    joint_lr_mdn: 0.0001
+  conditioned:
+    end_to_end_lr_mdn: 0.0001
+  distillation:
+    beta_main: 1.0
+    beta_grid: [0.1, 1.0, 10.0]
+    selection: val_teacher_jacobian_nrmse
+  init:
+    cond_hidden: 128
+  wide:
+    widths: [64, 96, 128, 160, 192, 224, 256, 320]
+  eval:
+    n_dist_samples: 128
+    n_pf_samples: 32
+    pf_steps: 100
+    sigma_start: 0.995
+    sigma_min: 0.001
+    n_region_samples: 512
+  stats:
+    bootstrap: 10000
+    ci: 0.95
+    alpha: 0.05
+    reference_methods: [A, C, D1]
+  smoke:
+    teacher_steps: 60
+    diffusion_steps: 60
+    eval_every: 20
+    batch_size: 64
+    n_eval_batches: 2
+    eval_batch_size: 64
+    hidden: [32, 32]
+    sigma_features: 4
+    node_embedding: 4
+    n_samples: 64
+    n_probe: 32
+    n_dist_samples: 16
+    n_pf_samples: 8
+    pf_steps: 20
+    n_region_samples: 64

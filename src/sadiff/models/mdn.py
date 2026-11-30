@@ -31,6 +31,7 @@ ScalarOrTensor = Union[float, Tensor]
 def _col(value: ScalarOrTensor, ref: Tensor) -> Tensor:
     if isinstance(value, (int, float)):
         value = torch.as_tensor(float(value), dtype=ref.dtype, device=ref.device)
+    value = value.to(device=ref.device, dtype=ref.dtype)
     if value.dim() == 0:
         return value.view(1).expand(ref.shape[0]).view(-1, 1)
     if value.dim() == 1:

@@ -100,7 +100,8 @@ class Oracle:
     # data-space conditional density / score
     # ------------------------------------------------------------------
     def conditional_log_prob(self, node: int, y: Tensor, c_std: Tensor) -> Tensor:
-        return conditional_log_prob(self.family, self.params_std(node, c_std), y.to(self.dtype))
+        y = y.to(device=self.device, dtype=self.dtype)
+        return conditional_log_prob(self.family, self.params_std(node, c_std), y)
 
     def batch_conditional_log_prob(self, y: Tensor, c_std: Tensor, target: Tensor) -> Tensor:
         """Batched ``log p(y | c)`` handling mixed target nodes."""
@@ -128,7 +129,7 @@ class Oracle:
         return out
 
     def conditional_score(self, node: int, y: Tensor, c_std: Tensor) -> Tensor:
-        y = y.to(self.dtype)
+        y = y.to(device=self.device, dtype=self.dtype)
         return conditional_score(self.family, self.params_std(node, c_std), y)
 
     # ------------------------------------------------------------------
