@@ -2,7 +2,8 @@
 
 > 阶段：M3.5（新增研究阶段，不修改 M0–M3 冻结结果/数学定义/核心协议）。
 > 数据：19 方法 × 3 DGP × 10 paired seeds，共 **570/570 runs 完成、0 失败**；Test 仅用于最终评价。
-> 协议：`docs/M35_PROTOCOL_ADDENDUM.md` v1.1（独立复核 PASS-WITH-MINOR 后冻结，含变更记录）。
+> 协议：`docs/M35_PROTOCOL_ADDENDUM.md` v1.2（v1.1 独立复核 PASS-WITH-MINOR 后冻结；
+> v1.2 为结果完整性复核后的文本澄清，不重跑任何 run）。
 > 代码：`e7e069d`（v1.1，正式主矩阵）→ `c34fd3d`（v1.1.1）→ 最终证据提交见 git log。
 > 结果：`reports/results/m35/`（`per_run.csv`、`aggregated.json`、`paired_tests.json`、`analysis.json`、
 > `report_tables.md`）；配套 `M35_RESULTS.md`、`M35_ABLATION_REPORT.md`、`M35_FAILURE_ANALYSIS.md`。
@@ -18,8 +19,8 @@
 | 结论项 | 答案 | 关键证据（Test，10 seeds） |
 |---|---|---|
 | 1. MDN 是否仍是最有效的敏感性学习模型？ | **是**（在 M3.5 冻结预算与机制下） | Q5：E/F/G/H 分别 vs D1，Holm 校正后 **无一显著超过**；D1 macro crossP 0.812、NRMSE 0.554、AUROC 1.000，均为最佳 |
-| 2. Diffusion 能否通过 MDN 获得额外收益？ | **能，但幅度有限且机制有别** | E vs A：macro crossP **+0.152**、mixture **+0.398**（Holm p=0.014）；F/G/H 也分别显著优于 A（+0.047/+0.097/+0.021） |
-| 3. 三种融合机制中哪种最有效？ | **E（MDN Score Anchor + Residual）** | E：mixture crossP 0.524（≈D1 0.526，ns）；F 0.224、G 0.377、H 0.150；但 E 的 CRPS/score RMSE 仍显著差于 D1 |
+| 2. Diffusion 能否通过 MDN 获得额外收益？ | **能，但幅度有限且机制有别** | E vs A：macro crossP **+0.152**、mixture **+0.398**（Holm p=0.014）；F/G 在各自预注册 block 内显著优于 A（+0.047/+0.097，Holm p=0.016/0.012）；H vs A 仅点估计 +0.021（aggregation-level Holm p=0.334，**不显著**），H 的显著证据是 H vs H_random（Q4） |
+| 3. 三种融合机制中哪种最有效？ | **E（MDN Score Anchor + Residual）** | E：mixture crossP 0.524（≈D1 0.526，ns）；F 0.224、G 0.377、H 0.150；E 的 CRPS（macro +0.0295 [0.0189,0.0436]，raw p=0.002、aggregation-level Holm p=0.105）与 score RMSE（+0.0055，raw p=0.057、Holm p=0.51，**不显著**）均不如 D1（CRPS 差异未通过聚合级 Holm） |
 | 4. 融合模型是否真正超过 D1？ | **没有** | E vs D1 macro crossP −0.0094 [−0.0145,−0.0037]（Holm p=0.047，显著更差）；mixture ns；Q5 winners = ∅ |
 | 5. 是否值得把融合架构发展为论文最终模型？ | **当前证据下不建议**（no-go） | 见 §6；建议 MDN 作为主方法，Diffusion 的边界作为重要实验发现 |
 
@@ -128,10 +129,11 @@
 
 - 对 E/F/G/H 分别与 D1 做 Holm 校正比较（macro crossP、macro NRMSE、mixture crossP 共 12 项）：
   **没有任何融合模型显著超过 D1**（`winners_vs_D1 = []`，`Q5 = MDN_remains_best`）。
-- E 是唯一在 mixture 上与 D1 无显著差异的融合模型（+0.001，ns），但：
+- E 是唯一在 mixture 上与 D1 无显著差异的融合模型（−0.0015，ns），但：
   - macro crossP 显著更差（−0.0094，Holm p=0.047）；
-  - CRPS 显著更差（+0.032 [0.020,0.044]，mixture +0.032）；
-  - score RMSE 显著更差（macro +0.0055）；
+  - CRPS 点估计更差：macro +0.0295 [0.0189,0.0436]（raw p=0.002；aggregation-level Holm p=0.105）、
+    mixture +0.0323 [0.0201,0.0442]（raw p=0.002）；
+  - score RMSE 点估计更高（macro +0.0055；raw p=0.057，Holm p=0.51，**不显著**）；
   - 训练成本 2.19×A。
 - 因此"融合模型改善了 Diffusion"成立，"融合模型超过 MDN"不成立；不能把前者包装成后者。
 
@@ -168,7 +170,7 @@
 | 方法 | params total | trainable | FLOPs/sample | total train s | vs A | Test CRPS |
 |---|---:|---:|---:|---:|---:|---:|
 | A | 20,921 | 20,921 | 41,216 | 5.6 | 1.00 | 0.5598 |
-| C | 20,921 | 20,921 | 41,216 | 18.6 | 3.32 | 0.5584 |
+| C | 20,921 | 20,921 | 41,216 | 18.6 | 3.29 | 0.5584 |
 | D1 | 19,468 | 19,468 | 38,400 | 21.2 | 3.75 | 0.4759 |
 | E | 40,389 | 20,921 | 79,616 | 12.3 | **2.19** | 0.5054 |
 | F | 43,205 | 23,737 | 85,248 | 12.4 | 2.20 | 0.5279 |
@@ -189,11 +191,15 @@ E 是当前最合理的选择；若目标是"最强敏感性模型"，D1 更优�
 > most effective trade-off between distribution modeling, sensitivity recovery, and computational efficiency?**
 
 **回答**：
-1. **能改善**：四种融合都显著优于 Standard Diffusion；其中 E 对 mixture 的 Jacobian 敏感性恢复最强
-   （crossP 0.127→0.524，AUROC 0.686→1.000），F 以更小的结构代价提供信息（+0.047 macro / +0.097 mixture），
-   G 提供拟合/效率方向收益但受 Teacher 上限限制，H 提供小幅最终性能收益。
+1. **能改善**：E/F/G 在各自预注册 block 内显著优于 Standard Diffusion（E +0.152、F +0.047、G +0.097）；
+   H 相对 A 的宏平均 cross-Pearson 点估计 +0.021，但 H vs A 不属于预注册 block、
+   且 aggregation-level Holm p=0.334（**不显著**）——H 的显著证据是相对 H_random 的初始化对比（Q4）。
+   其中 E 对 mixture 的 Jacobian 敏感性恢复最强（crossP 0.127→0.524，AUROC 0.686→1.000），
+   F 以更小的结构代价提供信息（+0.047 macro / +0.097 mixture），G 提供拟合/效率方向收益但受 Teacher 上限限制，
+   H 提供小幅（单一指标显著的）最终性能收益。
 2. **三种机制中 E（MDN Score Anchor + Residual Diffusion）最佳**：在敏感性恢复（mixture）上唯一接近 MDN，
-   代价 2.19×A；但 E 的分布拟合仍显著差于 MDN，残差网络没有补足分布细节。
+   代价 2.19×A；但 E 的分布拟合仍不如 MDN（CRPS 点估计更差，raw p=0.002；aggregation-level Holm p=0.105），
+   残差网络没有补足分布细节。
 3. **没有任何融合机制超过 Jacobian-aware MDN**：Q5 在 12 项 Holm 校正比较下 winners 为空；
    E 在 macro crossP 上还显著更差。当前实验范围内，**MDN 仍是最有效的敏感性学习模型**；
    Diffusion 的价值主要体现在"可继承 MDN 结构、复杂度/机制不同"，而不是精度上界。
@@ -229,11 +235,14 @@ E 是当前最合理的选择；若目标是"最强敏感性模型"，D1 更优�
 
 - 代码：三架构 + C1/C2 + 基线 + 统一评价 + 调度/重聚合/分析 + 8 类数学/隔离测试
   （`pytest`: **148 passed**）；模块映射见 `docs/M35_IMPLEMENTATION.md`。
-- 实验：570/570 runs，逐 seed 原始结果（`per_run.csv`）、分族/宏平均、配对统计、区域、效率、消融、
-  失败分析；所有 run 保存 config/config-SHA/git commit/seed/参数量/更新时间/checkpoint/训练曲线/
-  Val/Test 指标/耗时/错误日志/状态。
+- M0–M3 冻结证据/报告/协议/数学文档未被 M3.5 提交修改；M0–M3 源码仅有两处**向后兼容的设备/dtype 修复**
+  （`models/mdn.py::_col`、`data/oracle.py::conditional_*`），不改变计算语义，M0–M3 证据与测试仍通过。
+- 实验：570/570 run 记录（240 主矩阵 in-loop 完成 + 30 D0 跨方法复用 + 300 消融），逐 seed 原始结果
+  （`per_run.csv`）、分族/宏平均、配对统计、区域、效率、消融、失败分析；所有 run 保存
+  config/config-SHA/git commit/seed/参数量/更新时间/checkpoint/训练曲线/Val/Test 指标/耗时/错误日志/状态。
 - 独立复核：`reviews/M35_math_review.md`、`reviews/M35_protocol_review.md`（均含 v1.1 re-review，
-  PASS-WITH-MINOR，无阻断项）；正式结果生成于复核修复之后，未根据 Test 结果修改规则。
+  PASS-WITH-MINOR，无阻断项）+ `reviews/M35_results_review.md`（结果完整性复核；证据/统计 PASS，
+  报告文本问题已按 v1.2 修正）；正式结果生成于复核修复之后，未根据 Test 结果修改规则。
 - 复现：
   ```powershell
   cd D:\第三篇论文\phase2

@@ -7,7 +7,7 @@ M3 结论为条件性/否，见 `reports/M3_report.md` 与 `reports/FINAL_SUMMAR
 **未进入因果图阶段。**
 **依据**：项目任务书（Sensitivity-Aware Conditional Diffusion for Causal Anomaly Detection，
 M0–M3 阶段 + M3.5 统一实验任务书）+ `docs/PROTOCOL.md`（v1.3，冻结协议）、
-`docs/MATH.md`、`docs/M35_PROTOCOL_ADDENDUM.md`（v1.1）、`docs/M35_MATH.md`。
+`docs/MATH.md`、`docs/M35_PROTOCOL_ADDENDUM.md`（v1.2）、`docs/M35_MATH.md`。
 **与仓库其它内容的关系**：本目录是独立、干净实现的新框架（不从 `code/`、`phase1/` 直接 import），
 只沿用 Phase-I 已冻结的 DGP 思想与"条件敏感性 → 依赖"研究问题。
 
@@ -116,6 +116,6 @@ checkpoint、训练日志与指标；`reports/` 下保存人类可读汇总。
 6. 不得静默修改 DGP 参数或评价定义；任何变更必须写入 PROTOCOL 并留下 commit。
 7. Non-Oracle 方案中 Teacher 只使用 Train 数据，不使用真实依赖矩阵/边标签，不接触 Test。
 8. M3.5：10 个配对 seeds；A–H 与全部消融**独立训练、独立记录**；Q1–Q6 判定规则在正式 Test 结果前预注册
-   （v1.1），显著性原则为 Holm 校正 p<0.05、n≥8、CI 方向一致；不允许根据 Test 结果改规则或删除方法。
+   （v1.2），显著性原则为 Holm 校正 p<0.05、n≥8、CI 方向一致；不允许根据 Test 结果改规则或删除方法。
 9. M3.5 的参数量控制 A_wide 必须匹配 F 的可训练参数（±5%）；A2/B2 使用 D0 Teacher 深拷贝，
    不允许任何消融训练污染共享 Teacher；smoke 与正式运行目录隔离。

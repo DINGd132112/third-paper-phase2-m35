@@ -1,4 +1,4 @@
-# M3.5 协议附录（冻结 v1.1）：MDN-Diffusion 三种融合架构
+# M3.5 协议附录（冻结 v1.2）：MDN-Diffusion 三种融合架构
 
 > 本附录是 **M3.5 新阶段**的冻结协议。它**不修改** M0–M3 已冻结的协议（`PROTOCOL.md` v1.3）、数学定义、
 > 数据划分与评价口径；只规定本阶段新增的模型、实验矩阵、基线与判定规则。
@@ -170,7 +170,9 @@ def score_and_jacobian(self, u, c, target, sigma) -> (Tensor, Tensor)  # (s, J[.
 
 - **Q1/E（Anchor）**：E 同时显著优于 A 与 C（Holm p<0.05、n≥8、配对差 CI 不跨 0），
   且 mixture 上 cross-NRMSE 至少改善 **20%**（`q1_mixture_nrmse_improvement=0.20`），
-  且 CRPS 相对 A 不退化（配对差 95% CI 下界 > **-5%** 的 A 臂 CRPS，`q1_crps_ci_lower_rel=-0.05`），
+  且 CRPS 相对 A 不退化（配对差 (E−A) 的 95% CI **上界** < **+5%** 的 A 臂 CRPS；
+  配置键 `q1_crps_ci_lower_rel=-0.05` 表示"退化上限 5%"方向；v1.2 澄清了 v1.1 文本把该方向误写为
+  "下界 > −5%"的问题，实现自 v1.1 起即按上界检查），
   且成本相对 A ≤ **3×**（`q1_cost_ratio_max=3.0`，成本=训练时间+Teacher 训练时间）→ 支持
   "MDN 解析敏感性可作为有效 Anchor"。若仅优于 A 而未优于 C → 结论限定为"改善 Diffusion，不证明优于 MDN"。
 - **Q2/F（Feature）**：F 相对 A 的改善必须同时满足 (i) 显著（同上统计门），(ii) 在 mixture 上成立，
@@ -181,8 +183,12 @@ def score_and_jacobian(self, u, c, target, sigma) -> (Tensor, Tensor)  # (s, J[.
   （`score_gap_rmse`；若 Student 输出≈Teacher 则说明仅复制）。
 - **Q4/H（Init）**：H 与 H_random（C2-0，随机初始化同架构）比较；若仅早期收敛更快而最终指标无显著差异 →
   定位为训练效率优化，不是敏感性方法创新；报告 H_init_only 的初始 Val DSM 诊断。
-- **Q5（融合 vs D1）**：BestHybrid vs D1 的配对差与 CI（重点 mixture）；未显著超过则如实报告
-  "MDN 仍是最佳敏感性学习模型"。
+- **Q5（融合 vs D1）**：对 E/F/G/H **分别**与 D1 做配对比较（macro cross-Pearson 为主、macro NRMSE
+  与 mixture cross-Pearson 为辅），在 Q5 block 内 Holm 校正（12 项）；未显著超过则如实报告
+  "MDN 仍是最佳敏感性学习模型"。**注意**：H vs A 不属于任何预注册 Q block，不得用未校正 p 值声称
+  "H 显著优于 A"；H 的预注册证据是 H vs H_random 的初始化对比（Q4）。
+  多重比较从"仅 BestHybrid vs D1"改为"全部融合臂 vs D1"是在 v1.1.1 实现中收紧的（避免按 Test 挑选
+  最佳融合臂后再做未校正检验），v1.2 记录该澄清。
 - **Q6（收益来源）**：由 A0/E/A2、A/F/B2/B3、A/G/G_β、H_random/H_init_only/H/H_frozen、
   A_wide 与统一预算共同归因（使用 M3.5 实际方法 ID）；不得把容量或预算差异归因于融合机制。
 - 情形 A–F（任务书 §14）按上述规则自动归入；最终报告必须明确情形标签与证据。
@@ -225,3 +231,26 @@ def score_and_jacobian(self, u, c, target, sigma) -> (Tensor, Tensor)  # (s, J[.
   8. run 记录增加 config SHA-256/git commit 溯源与 Teacher 训练成本；resume 校验 config hash；
      smoke 与正式运行目录隔离。
   受影响 run：v1.1 之前没有正式 Test 结果（只有 smoke），因此正式矩阵整体重跑；M0–M3 冻结结果不受影响。
+
+- **v1.1.1（实现修订，正式结果已生成后、独立结果复核时登记；不改变任何判定）**：
+  1. Q5 从"仅 BestHybrid vs D1"收紧为"E/F/G/H 分别 vs D1 + block 内 Holm"，避免按 Test 挑选最佳
+     融合臂；H vs A 不属于预注册 block。
+  2. resume 增加与**当前** per-family config hash 的比对（此前只比对 run 自身 status/checkpoint）。
+  3. 聚合器修复 detection AUROC/AUPRC 字段映射、额外诊断字段进入宏平均、未完成矩阵兼容。
+  4. 分析修复 macro 配对（按 seed 先族内平均；此前宏比较 n=0）、Q1 CRPS 方向、Q2 容量 pending 判据、
+     Q5 多重比较、completion guard。
+  5. 分布评价默认值改为 non-Test（`split="val"`, `allow_test=False`）；MDN 臂 trainable 参数元数据修正。
+  6. run manifest 改为分阶段保存并合并，避免后一阶段覆盖前一阶段摘要。
+
+- **v1.2（结果复核后的文本澄清；不重跑任何 run）**：
+  1. 澄清 Q1 的 CRPS"不退化"条件为 **配对差 CI 上界 < +5%**（v1.1 文本误写下界；实现自 v1.1 起即按
+     上界检查），并记录实测：`ci_low/A_CRPS=−12.8%`、`ci_high/A_CRPS=−6.0%`，即 E 的 CRPS 显著
+     **优于** A；Q1 结论仍为 `improves_diffusion_only`（mixture NRMSE 12.2%<20% 独立否决）。
+  2. 澄清 H vs A 不属于任何预注册 block（aggregation-level Holm p=0.334），报告不得以未校正 p
+     声称"H 显著优于 A"；H 的显著证据仅为 H vs H_random（Q4）。
+  3. 澄清闭式 PICP@90（解析 MDN 臂 ≈0.899）与 PF 采样 PICP（≈0.862）的差异来自 m=64 采样分位数的
+     有限样本偏差，不解释为模型校准差异；跨臂只比较同一（采样）估计器。
+  4. 正式证据生成代码版本：主矩阵 v1.1（`e7e069d`）、消融阶段 v1.1.1（`c34fd3d`）；v1.1.1/v1.2
+     的修改不改变任何已生成 Test 指标，重聚合/分析结果与复核前逐字节一致（manifest 除外）。
+  5. 记录 M0–M3 源码仅有两处向后兼容的设备/dtype 修复（`models/mdn.py::_col`、
+     `data/oracle.py::conditional_*`），不改变计算语义；M0–M3 的证据/报告/协议/数学文档未被 M3.5 提交修改。

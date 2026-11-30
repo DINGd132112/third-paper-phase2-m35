@@ -4,7 +4,7 @@ All gates follow ``docs/M35_PROTOCOL_ADDENDUM.md`` (v1.1):
 - significance = Holm-adjusted p < alpha, paired n >= min_n, and bootstrap CI effect in
   the pre-registered direction;
 - Q1 additionally requires: mixture cross-NRMSE improvement >= threshold,
-  CRPS paired 95% CI lower bound > -5% of arm-A CRPS, and cost ratio <= 3x;
+  CRPS paired 95% CI upper bound < +5% of arm-A CRPS (no degradation), and cost ratio <= 3x;
 - Q2 additionally requires: mixture-level improvement, B3 degradation (features needed),
   and the parameter-matched control A_wide not explaining the gain;
 - Q3: distillation only counts if the student significantly beats A and beats D1;

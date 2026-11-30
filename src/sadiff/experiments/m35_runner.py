@@ -602,11 +602,22 @@ class M35Runner:
                     existing = {}
             stages = dict(existing.get("stages", {}))
             stages[stage] = summary
+            stage_completed = sum(int(item.get("completed", 0)) for item in stages.values())
+            stage_skipped = sum(int(item.get("skipped", 0)) for item in stages.values())
+            stage_failed = sum(int(item.get("failed", 0)) for item in stages.values())
             combined = {
                 "stages": stages,
-                "completed": sum(int(item.get("completed", 0)) for item in stages.values()),
-                "failed": sum(int(item.get("failed", 0)) for item in stages.values()),
-                "skipped": sum(int(item.get("skipped", 0)) for item in stages.values()),
+                # per-process counters (sum over stages)
+                "stage_completed": stage_completed,
+                "stage_skipped": stage_skipped,
+                "stage_failed": stage_failed,
+                # record-level counters: skipped runs are already-completed records (e.g. D0 teacher
+                # reuse across stages), so they are part of records_completed
+                "records_completed": stage_completed + stage_skipped,
+                "records_failed": stage_failed,
+                "records_total": stage_completed + stage_skipped + stage_failed,
+                "records_note": "skipped = previously completed records reused (D0/teacher); "
+                                "records_completed includes them",
                 "config_sha256": config_hash(self.cfg),
                 "git_commit": self._git.get("commit", ""),
                 "finished_at": time.time(),

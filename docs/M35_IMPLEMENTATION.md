@@ -202,3 +202,27 @@ python scripts/analyze_m35.py                        # 独立分析
 | M35-M8 文档数值 | MATH/协议与配置对齐（m=64、100 步、阈值、方法 ID） |
 | M35-M10 缺失测试 | 新增 PF-ODE 恢复测试、F φ-路径反事实、E 无偏性（后验加权 MC）、CRPS 估计器收敛、A2/B2 Teacher 隔离、A_wide 匹配、新 trainer Test 泄漏测试，共 148 tests |
 | 协议引用未定义 ID | 协议 §9/§12 改为实际方法 ID（A0/A2/B2/B3/G_β/H_random/H_init_only/H_frozen） |
+
+## 10. 结果完整性复核（v1.2 文本修正，不重跑 run）
+
+独立结果复核（`reviews/M35_results_review.md`）对 570 个 run 记录、聚合 JSON、配对统计、Holm 校正、
+Q1–Q6 判定、隔离性与可复现性做了独立重算：**证据与统计层面 PASS**（分族/宏平均 0 处不符、58 个配对比较
+0 处不符、Q verdict 可复现；`reaggregate`/`analyze` 重跑与已提交结果逐字节一致；pytest 148 passed；
+A0≡D0、E anchor_nll≡D0 NLL、Teacher 成本一致、A2/B2 深拷贝、Oracle 仅 B/评价、Test Guard 生效）。
+复核发现的问题均属**报告/协议文本层面**，已按 v1.2 修正、无需重跑：
+
+| 复核项 | 修复 |
+|---|---|
+| R-01 H vs A 被误写为"显著优于" | `M35_FINAL_REPORT` 更正：H vs A 不属于预注册 block（aggregation-level Holm p=0.334），不显著；H 的显著证据是 H vs H_random（Q4） |
+| R-02 协议 Q1 CRPS 条件方向文本笔误 | 协议 v1.2 澄清为"配对差 CI **上界** < +5% of A CRPS"（实现自 v1.1 起即按上界检查）；Q1 结论不依赖此项（mixture 20% 门槛已独立否决） |
+| R-03 E vs D1 score RMSE 被误写"显著"、Q5 CRPS 宏值误用 mixture 值 | 报告改为：score RMSE raw p=0.057 / Holm p=0.51（不显著）；CRPS macro +0.0295 [0.0189,0.0436]（raw p=0.002；aggregation Holm p=0.105）、mixture +0.0323 [0.0201,0.0442] |
+| R-04 闭式 PICP 误写 0.86 | 更正为闭式 ≈0.899（解析 MDN），采样 ≈0.862 的 −0.037 偏差来自 m=64 采样分位数；跨臂仅比较同一采样估计器 |
+| R-05/R-06/R-07/R-08 数字/符号/成本比小误差 | G mixture crossP 0.3765、H vs H_random dz 0.838、E vs D1 mixture −0.0015、C 成本比 3.29 |
+| R-09 协议变更记录缺失 | 协议 v1.2 登记 v1.1.1 的 Q5 全融合臂 Holm、resume hash、manifest 分阶段等实现修订 |
+| R-10 manifest 计数语义不清 | `run_manifest.json` 增加 `stage_completed/stage_skipped/records_completed/records_total`；`records_completed=570`（skipped 为复用已完成记录），移除歧义字段 |
+| R-11 正式 run 日志不入库/仅一行 | 完整正式日志入库：`reports/logs/m35_main.log`、`reports/logs/m35_ablations.log`（1.87MB/1.28MB）；`m35.log` 为复聚合/分析日志 |
+| R-12 成功 run 无 error.log | 符合设计：`error.log` 仅在失败 run 写入；失败/缺失统一进 `failures.json` |
+| R-13 M0–M3 源码被设备修复 | 已在协议 v1.2/本文件披露：仅两处向后兼容 device/dtype 修复，不改变计算语义；M0–M3 证据/报告/协议/数学文档未被 M3.5 提交修改 |
+
+复核后重新运行 `pytest`（148 passed）与 `reaggregate_m35.py`/`analyze_m35.py`，除 `run_manifest.json`
+（语义修正）外结果文件逐字节一致；判定（Q1–Q5、情形标签、go/no-go）不变。

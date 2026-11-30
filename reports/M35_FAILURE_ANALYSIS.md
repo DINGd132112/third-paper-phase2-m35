@@ -1,6 +1,6 @@
 # M3.5 失败分析（失败实验、负结果可信性与限制）
 
-> 配套：`M35_PROTOCOL_ADDENDUM.md` v1.1、`M35_RESULTS.md`、`M35_ABLATION_REPORT.md`。
+> 配套：`M35_PROTOCOL_ADDENDUM.md` v1.2、`M35_RESULTS.md`、`M35_ABLATION_REPORT.md`。
 > 原则：**保留全部结果，允许负结果，不允许根据预期研究结论修改实验解释**。
 > 本文档区分三类内容：(i) 运行失败（技术失败）；(ii) 预注册判定未通过（科学负结果）；
 > (iii) 方法失败模式与解释边界。
@@ -45,7 +45,9 @@
 2. **实验隔离经独立审计**（`reviews/M35_protocol_review.md`，含 re-review）：Train/Val/Test 隔离、
    Test Guard、Oracle 只用于 B 臂与评价、A2/B2 在 D0 深拷贝上训练（D0 checkpoint 逐位不变）、
    A_wide 与 F 参数匹配（width 136，−1.85%，≠A 的 128）。
-3. **判定规则预注册且实现一致**：Q1–Q5 门槛、Holm/min_n/CI 方向在正式 Test 结果生成前写入协议 v1.1
+3. **判定规则预注册且实现一致**：Q1–Q5 门槛、Holm/min_n/CI 方向在正式 Test 结果生成前写入协议 v1.1；
+   结果复核发现的文本歧义（Q1 CRPS CI 方向、Q5 全融合臂 Holm、H vs A 不属于预注册 block）已在
+   协议 v1.2 澄清并登记（不改变任何判定）
    并由独立复核确认；本阶段没有根据 Test 结果修改规则或删除方法。
 4. **统计口径**：同 seed 配对、Holm 校正、n≥8；失败/缺失不删除；不把同 seed 多 checkpoint 当独立样本。
 5. **主矩阵失败为 0**，且每 run 的 config SHA-256/git commit 可追溯到同一代码版本。

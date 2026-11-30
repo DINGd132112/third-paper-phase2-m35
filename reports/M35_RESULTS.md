@@ -3,7 +3,8 @@
 > 数据来源：`reports/results/m35/`（逐 run JSON、`per_run.csv`、`aggregated.json`、
 > `paired_tests.json`、`analysis.json`、`report_tables.md`）。所有数字为 **Test**，10 个配对 seeds
 > （0–9），mean±SD（SD 为 seed 间样本标准差）；宏平均 = 三族族内均值再等权平均。
-> 协议版本：`docs/M35_PROTOCOL_ADDENDUM.md` v1.1（独立复核 PASS-WITH-MINOR 后冻结）。
+> 协议版本：`docs/M35_PROTOCOL_ADDENDUM.md` v1.2（v1.1 独立复核 PASS-WITH-MINOR；v1.2 为结果复核后的
+> 文本澄清，不重跑 run）。
 > 代码版本：commit `c34fd3d`（v1.1.1；主矩阵由 v1.1 `e7e069d` 代码生成）。
 
 ## 0. 结论摘要（主矩阵部分）
@@ -14,7 +15,8 @@
    （cross-Pearson 0.524 vs D1 0.526，配对差 -0.002 ns）。
 2. **但 E 未达到预注册的"有效 Anchor"门槛**：mixture cross-NRMSE 相对 A 仅改善 **12.2%**（门槛 20%），
    因此 Q1 判定为 `improves_diffusion_only`（改善 Diffusion，未证明可作为完整替代）；
-   且 E 的 CRPS（0.505 vs D1 0.476）与 score RMSE（0.119 vs 0.114）仍显著差于 MDN。
+   且 E 的 CRPS 点估计更差（0.505 vs D1 0.476；macro raw p=0.002，aggregation-level Holm p=0.105）、
+   score RMSE 点估计更高（0.119 vs 0.114；raw p=0.057，Holm p=0.51，**不显著**）。
 3. **MDN-conditioned Diffusion（F）、Score Distillation（G）、MDN Initialization（H）**
    相对 A 有改善（F +0.047、G +0.097、H +0.021 宏平均 cross-Pearson），但均显著差于 D1；
    G 的改善集中在 mixture（+0.250）且更接近蒸馏 Teacher，按预注册定位为"效率/拟合收益"而非表达能力提升；
@@ -43,6 +45,10 @@
   显著性 = Holm p<0.05 且 n≥8 且 CI 方向一致。
 
 ## 2. 主结果（分族，10 seeds）
+
+> 表中 PICP90 与 CRPS 为**统一 PF-ODE 采样估计器**（跨臂可比）；解析 MDN 臂的闭式诊断见 §5
+> （闭式 PICP≈0.899、闭式 CRPS 见 `report_tables.md`）。Gaussian 上各方法接近饱和，差异主要体现在
+> Mixture（高阶依赖）与 Student-t（尾部）。
 
 ### Gaussian DGP
 
@@ -140,7 +146,7 @@ E 在尾部型依赖上恢复不如 mixture 充分（anchor 的 Student-t 尾部
 | F vs D1 | cross-Pearson (macro) | −0.1150 | [−0.1310,−0.0991] | 0.023* | 10 | −4.24 |
 | G vs A | cross-Pearson (macro) | +0.0972 | [+0.0864,+0.1086] | 0.012* | 10 | +5.14 |
 | G vs D1 | cross-Pearson (macro) | −0.0646 | [−0.0753,−0.0544] | 0.023* | 10 | −3.63 |
-| H vs H_random | cross-Pearson (macro) | +0.0213 | [+0.0079,+0.0374] | 0.049* | 10 | +0.98 |
+| H vs H_random | cross-Pearson (macro) | +0.0213 | [+0.0079,+0.0374] | 0.049* | 10 | +0.838 |
 
 `*` = 在各自预注册 block 内 Holm 校正后 p<0.05（Q1/Q2/Q3/Q5 的 block 分别校正；`paired_tests.json` 含
 未校正 p 与 aggregation-level Holm 值）。完整表见 `report_tables.md` §3 与 `paired_tests.csv`。
@@ -154,9 +160,10 @@ Q4 = `supported_initialization`（仅 macro cross-Pearson 显著，其他指标 
 - CRPS（统一采样估计器，越优）：D1 0.4759 < E 0.5054 < F 0.5279 < H 0.5345 < G 0.5389 < A 0.5598
   （宏平均）；mixture：D1 0.518 < E 0.550 < F 0.564 < H 0.573 < G 0.592 < A 0.600。
 - 解析 MDN 臂的闭式 CRPS（诊断）：D0/D1 mixture 0.5006（采样估计器 +3.5% 偏差符合预期）。
-- PICP@90：解析 MDN 臂闭式 0.86（略低于名义 0.90，L 形/多峰条件分布下 MDN 略欠覆盖）；
-  采样估计器对同一模型给出 0.86（方向一致）。扩散类臂的采样 PICP 约 0.78–0.83，且受 PF 采样
-  有限样本偏差（m=64 期望覆盖率 ≈0.875）影响，**不将其解释为模型校准优劣**，仅作为诊断报告。
+- PICP@90：解析 MDN 臂的**闭式**值为 **0.899**（D0/D1，接近名义 0.90；
+  `picp90_closed` 诊断）；同一模型的 PF 采样估计为 **0.862**——这约 −0.037 的差距来自 m=64 采样分位数
+  的有限样本向下偏差（不是模型校准差异）。扩散类臂的采样 PICP 约 0.79–0.83，并叠加同一采样偏差，
+  因此**只在同一（采样）估计器内跨臂比较**，不将绝对值解释为校准优劣。
 - NLL：仅 D0/D1/A0（解析 MDN）可精确计算；E 报告 `anchor_nll` 诊断（E 的 anchor = D0）；
   Score 类模型不报告 NLL（沿用 M0–M3 对 PF-NLL 的排除）。
 - 结论：**分布拟合层面 MDN 仍最好；E 比 A 显著改善 CRPS（−0.054）但未达到 D1 水平**；

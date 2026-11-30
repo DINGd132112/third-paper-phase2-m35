@@ -5,118 +5,50 @@
       "completed": 240,
       "failed": 0,
       "skipped": 30,
-      "note": "parsed from artifacts/m35_main.log"
+      "git_commit": "e7e069dc26816933efd01a22e6546db31ba37d75",
+      "note": "9 methods x 3 DGP x 10 seeds (270 run records; 30 D0 records reused by later methods); parsed from artifacts/m35_main.log"
     },
     "ablations": {
       "stage": "ablations",
       "completed": 300,
       "failed": 0,
       "skipped": 0,
-      "note": "parsed from artifacts/m35_ablations.log"
+      "git_commit": "c34fd3dad7bfc503c7467c85ca54bae169e6ae7b",
+      "note": "10 ablation/control methods x 3 DGP x 10 seeds; parsed from artifacts/m35_ablations.log"
     }
   },
-  "completed": 540,
-  "failed": 0,
-  "skipped": 30,
+  "stage_completed": 540,
+  "stage_skipped": 30,
+  "stage_failed": 0,
+  "records_completed": 570,
+  "records_failed": 0,
+  "records_total": 570,
+  "records_note": "skipped = previously completed records reused (D0/teacher records are counted as completed); records_completed includes them; every run_status.json is completed and failures.json is empty",
   "method_counts": {
-    "A": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "A0": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "A2": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "A_wide": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "B": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "B2": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "B3": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "C": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "D0": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "D1": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "E": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "F": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "G": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "G_beta_0.1": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "G_beta_10": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "H": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "H_frozen": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "H_init_only": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    },
-    "H_random": {
-      "completed": 30,
-      "failed": 0,
-      "other": 0
-    }
+    "A": {"completed": 30, "failed": 0},
+    "B": {"completed": 30, "failed": 0},
+    "C": {"completed": 30, "failed": 0},
+    "D0": {"completed": 30, "failed": 0},
+    "D1": {"completed": 30, "failed": 0},
+    "E": {"completed": 30, "failed": 0},
+    "F": {"completed": 30, "failed": 0},
+    "G": {"completed": 30, "failed": 0},
+    "H": {"completed": 30, "failed": 0},
+    "A0": {"completed": 30, "failed": 0},
+    "A2": {"completed": 30, "failed": 0},
+    "A_wide": {"completed": 30, "failed": 0},
+    "B2": {"completed": 30, "failed": 0},
+    "B3": {"completed": 30, "failed": 0},
+    "G_beta_0.1": {"completed": 30, "failed": 0},
+    "G_beta_10": {"completed": 30, "failed": 0},
+    "H_random": {"completed": 30, "failed": 0},
+    "H_init_only": {"completed": 30, "failed": 0},
+    "H_frozen": {"completed": 30, "failed": 0}
   },
   "config_sha256": "a1355b788681d301a1511d3da365f5697cb96253fa2dfa88141bd2ea13db36ac",
-  "git_commit": "327032523ba781b2f365331558a51cc2b6342db3",
+  "git_commit": "c34fd3dad7bfc503c7467c85ca54bae169e6ae7b",
+  "main_stage_git_commit": "e7e069dc26816933efd01a22e6546db31ba37d75",
+  "ablations_stage_git_commit": "c34fd3dad7bfc503c7467c85ca54bae169e6ae7b",
   "reconstructed": true,
-  "note": "combined view reconstructed deterministically from stage logs and per-run run_status.json; run records are authoritative"
+  "note": "combined view written after both stages from stage logs + per-run run_status.json; run records are authoritative"
 }

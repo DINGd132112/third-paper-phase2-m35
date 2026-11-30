@@ -3,7 +3,7 @@
 > 数据来源：`reports/results/m35/`（570/570 runs 完成，0 失败；19 方法 × 3 DGP × 10 paired seeds）。
 > 主对比与统计口径同 `M35_RESULTS.md`；所有配对检验为同 seed 配对、bootstrap 95% CI、
 > 精确 sign-flip p、各 Q block 内 Holm 校正、n=10（除非另注）。mean±SD 为 10 seeds。
-> 协议：`docs/M35_PROTOCOL_ADDENDUM.md` v1.1（A2/B2 为不同预算消融，不与主方法直接比较预算）。
+> 协议：`docs/M35_PROTOCOL_ADDENDUM.md` v1.2（A2/B2 为不同预算消融，不与主方法直接比较预算）。
 
 ## 0. 摘要
 
